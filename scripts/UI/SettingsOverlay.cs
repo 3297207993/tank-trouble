@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -20,8 +19,6 @@ public partial class SettingsOverlay : Control
         { GameAction.TurretRight, "settings.action.turretRight" },
         { GameAction.Fire, "settings.action.fire" },
     };
-
-    public event Action Closed;
 
     private ColorRect _scrim;
     private Label _title;
@@ -125,7 +122,6 @@ public partial class SettingsOverlay : Control
         CloseDropdown();
         StopCapture();
         Visible = false;
-        Closed?.Invoke();
     }
 
     public void RefreshAll()

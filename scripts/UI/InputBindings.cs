@@ -55,8 +55,6 @@ public readonly struct BindKey : IEquatable<BindKey>
         return new BindKey(Kind.Mouse, Key.None, button);
     }
 
-    public bool IsNone => Type == Kind.None;
-
     public bool IsBindable
     {
         get
@@ -91,15 +89,6 @@ public readonly struct BindKey : IEquatable<BindKey>
             Kind.Mouse => Input.IsMouseButtonPressed(MouseButton),
             _ => false,
         };
-    }
-
-    public bool MatchesEvent(InputEvent evt)
-    {
-        if (Type == Kind.Keyboard && evt is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo)
-            return FromKeyEvent(keyEvent) == this;
-        if (Type == Kind.Mouse && evt is InputEventMouseButton mouseEvent && mouseEvent.Pressed)
-            return FromMouse(mouseEvent.ButtonIndex) == this;
-        return false;
     }
 
     public string Serialize()

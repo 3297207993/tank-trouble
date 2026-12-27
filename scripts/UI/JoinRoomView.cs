@@ -74,7 +74,6 @@ public partial class JoinRoomView : Control
         _portInput.TextSubmitted += _ => Connect();
 
         _browser.RoomsChanged += RefreshRooms;
-        _browser.RoomSelected += OnRoomSelected;
 
         NetworkSession.Instance.ConnectFailedNotify += OnConnectFailed;
         // 已连上房主、但还没收到“进入游戏”握手时房主离开，也视为连接失败，避免界面卡在“正在连接”。
@@ -96,11 +95,7 @@ public partial class JoinRoomView : Control
             NetworkSession.Instance.ConnectFailedNotify -= OnConnectFailed;
             NetworkSession.Instance.ServerLeftNotify -= OnConnectFailed;
         }
-        if (_browser != null)
-        {
-            _browser.RoomsChanged -= RefreshRooms;
-            _browser.RoomSelected -= OnRoomSelected;
-        }
+        if (_browser != null) _browser.RoomsChanged -= RefreshRooms;
     }
 
     private void ApplyLanguage()

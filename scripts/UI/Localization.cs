@@ -38,9 +38,6 @@ public static class Localization
     /// <summary>切换语言后触发，开始菜单用它立即刷新自己的文字。</summary>
     public static event Action LanguageChanged;
 
-    /// <summary>当前支持的语言，开始菜单按这个顺序生成选项。</summary>
-    public static IReadOnlyList<GameLanguage> SupportedLanguages => Supported;
-
     public static GameLanguage Current
     {
         get
@@ -192,7 +189,6 @@ public static class Localization
         { "join.subtitle", "选择附近的房间，或填入房主分享的地址与端口" },
         { "join.nearbyRooms", "附近的房间" },
         { "join.refresh", "刷新" },
-        { "join.searching", "正在搜索附近的房间…" },
         { "join.searchingOrManual", "正在搜索附近的房间…也可以直接填写地址" },
         { "join.discoveryUnavailable", "无法搜索局域网房间，请手动填写房主地址" },
         { "join.roomsFound", "找到 {0} 个房间，点击即可填入地址" },
@@ -224,7 +220,6 @@ public static class Localization
         { "lobby.count", "{0} 名玩家" },
         { "lobby.subtitle", "同一局域网的朋友能直接看到这间房，人到齐后开始对局" },
         { "lobby.player", "玩家" },
-        { "lobby.hintWaiting", "等待其他玩家加入，至少 2 人即可开始" },
         { "lobby.ready", "人都到齐了，可以开始" },
         { "lobby.waitingForHost", "等待房主开始游戏" },
         { "lobby.waitingOrBot", "等待其他玩家加入，或点“添加电脑”开始" },
@@ -296,7 +291,6 @@ public static class Localization
         { "join.subtitle", "Pick a nearby room, or enter the address and port shared by the host" },
         { "join.nearbyRooms", "Nearby Rooms" },
         { "join.refresh", "Refresh" },
-        { "join.searching", "Searching for nearby rooms…" },
         { "join.searchingOrManual", "Searching for nearby rooms… You can also enter the address" },
         { "join.discoveryUnavailable", "Can't search for LAN rooms. Enter the host address manually" },
         { "join.roomsFound.one", "Found {0} room. Click it to fill in the address" },
@@ -331,7 +325,6 @@ public static class Localization
         { "lobby.count.other", "{0} players" },
         { "lobby.subtitle", "Friends on the same LAN can see this room. Start once everyone is here" },
         { "lobby.player", "Player" },
-        { "lobby.hintWaiting", "Waiting for players. At least 2 players to start" },
         { "lobby.ready", "Everyone's here. Ready to start" },
         { "lobby.waitingForHost", "Waiting for the host to start" },
         { "lobby.waitingOrBot", "Waiting for players, or add a bot to start" },

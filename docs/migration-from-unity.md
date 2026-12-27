@@ -172,7 +172,7 @@ Unity 是 y 轴向上，`BlockDirection.Up` 对应 `y+1`；Godot 2D 标准是 y 
 ### 11. 局域网发现
 
 - 报文编解码逐字节兼容；组播地址、端口、周期（1 秒）、过期时间（4 秒）、UTF-8 64 字节截断、去重键、排序规则、回包来源地址策略全部保留。
-- 与原版唯一不同是 `RoomBrowser` 不再直接持有 UI 控件，而是通过 `RoomsChanged` / `RoomSelected` 事件通知 `JoinRoomView`。
+- 与原版唯一不同是 `RoomBrowser` 不再直接持有 UI 控件，而是通过 `RoomsChanged` 事件通知 `JoinRoomView`；点击房间行由 `JoinRoomView` 直接接收 `RoomRow.Selected`。
 
 ## 有意的改动与原因汇总
 

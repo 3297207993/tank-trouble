@@ -3,7 +3,7 @@ using Godot;
 namespace TankTrouble;
 
 /// <summary>
-/// 子弹基类：统一处理发射、命中判定、到点销毁和网络快照校正。
+/// 子弹基类：统一处理命中判定、到点销毁和网络快照校正。
 /// 服务器模拟位置并判定命中，客户端用同一套弹道数学本地推进、由服务器快照校正。
 /// </summary>
 public abstract partial class BulletController : Node2D
@@ -25,8 +25,6 @@ public abstract partial class BulletController : Node2D
     protected GameController Game;
     protected float LifeTimeElapsed;
 
-    private static readonly Color DefaultBulletColor = new(0.1006f, 0.1006f, 0.1006f);
-
     /// <summary>AddChild 之前调用，写入服务器分配的编号、射手、出生位置与初速度。</summary>
     public void Configure(GameController game, int roundId, int netId, ulong shooterId, Vector2 position, Vector2 velocity)
     {
@@ -37,22 +35,6 @@ public abstract partial class BulletController : Node2D
         Position = position;
         Velocity = velocity;
         IsAlive = true;
-    }
-
-    public override void _Ready()
-    {
-        // 外观由 scenes/gameplay/CommonBullet.tscn 里的 Visual 节点提供，脚本只负责颜色与分组。
-        AddToGroup("Bullet");
-        Polygon2D visual = GetNodeOrNull<Polygon2D>("Visual");
-        if (visual != null) visual.Color = GetBulletColor();
-    }
-
-    protected virtual Color GetBulletColor() => DefaultBulletColor;
-
-    /// <summary>发射：沿自身朝向（本地 -Y 轴）给出初速度。</summary>
-    protected virtual void Launch()
-    {
-        // 初速度已在 Configure 中由服务器写入。
     }
 
     public override void _PhysicsProcess(double delta)
@@ -95,9 +77,6 @@ public abstract partial class BulletController : Node2D
         GlobalPosition = position;
         Velocity = velocity;
     }
-
-    /// <summary>命中判定：默认撞到坦克就销毁。</summary>
-    public virtual bool ShouldDestroyOnHit(TankController tank) => true;
 
     /// <summary>销毁子弹：只有服务器能真正移除；客户端等待服务器的销毁广播。</summary>
     protected virtual void DestroySelf()

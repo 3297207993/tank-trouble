@@ -72,8 +72,6 @@ public partial class GameController : Node2D
 
     public double NowSeconds() => Time.GetTicksMsec() / 1000.0;
 
-    public bool IsRoundActive(int roundId) => _inRound && roundId == _roundId;
-
     // ======================== 生命周期 ========================
 
     public override void _Ready()

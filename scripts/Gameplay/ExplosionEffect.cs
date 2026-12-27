@@ -13,8 +13,6 @@ public partial class ExplosionEffect : Node2D
     private static readonly string[] ParticleNames = { "Shockwave", "Smoke", "Fireball", "Debris", "Sparks", "Flash" };
     private static PackedScene _explosionScene;
 
-    public AudioStreamPlayer Audio { get; private set; }
-
     /// <summary>在指定世界坐标播放一次爆炸，并挂到 parent 下。</summary>
     public static ExplosionEffect Spawn(Node parent, Vector2 worldPosition)
     {
@@ -30,7 +28,7 @@ public partial class ExplosionEffect : Node2D
 
     public override void _Ready()
     {
-        Audio = GetNodeOrNull<AudioStreamPlayer>("ExplosionAudio");
+        AudioStreamPlayer audio = GetNodeOrNull<AudioStreamPlayer>("ExplosionAudio");
         foreach (string particleName in ParticleNames)
         {
             CpuParticles2D particles = GetNodeOrNull<CpuParticles2D>(particleName);
@@ -40,6 +38,6 @@ public partial class ExplosionEffect : Node2D
         SelfDestroy selfDestroy = GetNodeOrNull<SelfDestroy>("SelfDestroy");
         if (selfDestroy != null) selfDestroy.DestroyTime = Lifetime;
 
-        Audio?.Play();
+        audio?.Play();
     }
 }

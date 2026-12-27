@@ -40,12 +40,6 @@ public static class SettingsStore
         _loaded = false;
     }
 
-    /// <summary>丢弃缓存并从磁盘重新读取。</summary>
-    public static void Reload()
-    {
-        _loaded = false;
-    }
-
     public static string GetString(string key, string defaultValue)
     {
         Variant value = Config.GetValue(Section, key, defaultValue);

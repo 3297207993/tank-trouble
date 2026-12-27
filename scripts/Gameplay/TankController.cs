@@ -23,7 +23,6 @@ public partial class TankController : CharacterBody2D
     public const float BodyWidth = 1.3f;
     public const float BodyLength = 1.5f;
 
-    private static readonly Vector2 BodyHalfExtents = new(BodyWidth * 0.5f, BodyLength * 0.5f);
     private static readonly Color LocalPlayerTint = new(0.9f, 0.9f, 1f);
     private static readonly Color NameTagColor = new(0.07f, 0.1f, 0.17f);
     private const float NameTagScale = 0.01f;
@@ -47,12 +46,9 @@ public partial class TankController : CharacterBody2D
     private Node2D _turretPivot;
     private Node2D _nameTagAnchor;
     private Label _nameTag;
-    private CollisionShape2D _collision;
     private bool _ready;
 
     private float _initialTurretAngle;
-    private float _initialRotation;
-    private int _initialAmmo = InitialAmmo;
 
     // ---- FixedNetworkTransform 状态 ----
     private struct MoveIncrement
@@ -94,9 +90,7 @@ public partial class TankController : CharacterBody2D
         IsBot = isBot;
         Position = position;
         Rotation = rotation;
-        _initialRotation = rotation;
         _initialTurretAngle = turretAngle;
-        _initialAmmo = ammo;
         Ammo = ammo;
         IsAlive = true;
     }
@@ -104,7 +98,6 @@ public partial class TankController : CharacterBody2D
     public override void _Ready()
     {
         // 节点树来自 scenes/gameplay/Tank.tscn：碰撞体、机身、炮塔与名字标签都在场景里配置。
-        _collision = GetNode<CollisionShape2D>("Body");
         _hull = GetNode<Sprite2D>("Hull");
         _turretPivot = GetNode<Node2D>("TurretPivot");
         _turretSprite = _turretPivot.GetNode<Sprite2D>("TurretVisual");

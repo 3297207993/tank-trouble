@@ -26,8 +26,6 @@ public partial class RoomBrowser : Node
 
     public const float ProbeInterval = 1f;
 
-    public event Action<DiscoveredRoom> RoomSelected;
-
     /// <summary>房间列表（增、删、内容变化或到期）发生变化时触发。</summary>
     public event Action RoomsChanged;
 
@@ -71,12 +69,6 @@ public partial class RoomBrowser : Node
     {
         _nextProbeTime = NowSeconds() + ProbeInterval;
         _channel?.Send(DiscoveryProtocol.EncodeProbe());
-    }
-
-    /// <summary>由界面在某一行被点击时调用，把选中的房间通知出去。</summary>
-    public void SelectRoom(DiscoveredRoom room)
-    {
-        if (room != null) RoomSelected?.Invoke(room);
     }
 
     private void DrainIncoming()
