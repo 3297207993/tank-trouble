@@ -105,6 +105,7 @@ scenes/
   HostGame.tscn           房主 / 客户端共用场景（实例化顶部栏 / 大厅 / 计分板）
   ui/                     原生 UI 子场景：SettingsOverlay、TopBar、Lobby、Scoreboard、
                           PlayerRow、ScoreRow、RoomRow、ResolutionOption
+  gameplay/               原生玩法场景：Tank、CommonBullet、Roadblock、Explosion
 ui/
   theme/tank_theme.tres   原生 Theme：颜色、字体、StyleBox 与控件样式变体
 scripts/
@@ -135,7 +136,7 @@ docs/                         架构、开发调试、Unity→Godot 迁移对照
 | --- | --- |
 | 引擎 | Godot 4.7.2 Mono（Forward+，Windows D3D12） |
 | 语言 | C# / .NET 8 |
-| 场景 | 根场景 MainMenu / JoinRoom / HostGame + `scenes/ui/` 下 8 个原生 UI 子场景 |
+| 场景 | 根场景 MainMenu / JoinRoom / HostGame + `scenes/ui/` 下 8 个 UI 子场景 + `scenes/gameplay/` 下 4 个玩法场景 |
 | 网络 | ENetMultiplayerPeer + `[Rpc]`；逻辑玩家 id（房主 1、真人 2..N、电脑 `2^63+`） |
 | 物理 | Godot 2D 物理（CharacterBody2D 碰撞移动、StaticBody2D 墙、DirectSpaceState 查询）+ 自研子弹弹道 |
 | UI | 原生 `.tscn` 节点树 + `ui/theme/tank_theme.tres` Theme；C# 只做文案 / 数据绑定与交互 |

@@ -41,15 +41,10 @@ public abstract partial class BulletController : Node2D
 
     public override void _Ready()
     {
-        ZIndex = 4;
+        // 外观由 scenes/gameplay/CommonBullet.tscn 里的 Visual 节点提供，脚本只负责颜色与分组。
         AddToGroup("Bullet");
-        QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
-        // 原项目是 0.3 缩放的深色圆形 Sprite（半径 0.15）。
-        DrawCircle(Vector2.Zero, BulletBallistics.Radius, GetBulletColor());
+        Polygon2D visual = GetNodeOrNull<Polygon2D>("Visual");
+        if (visual != null) visual.Color = GetBulletColor();
     }
 
     protected virtual Color GetBulletColor() => DefaultBulletColor;

@@ -21,7 +21,18 @@ flowchart LR
 | `scenes/JoinRoom.tscn` | `JoinRoomView` + 子节点 `RoomBrowser` | 搜索局域网房间、校验名字 / 地址 / 端口、发起连接 |
 | `scenes/HostGame.tscn` | `GameController` | 房主 / 客户端共用：实例化顶部栏、大厅、计分板，负责联机与对局 |
 
-`HostGame.tscn` 包含 `World`、`Camera2D` 与 `UI(CanvasLayer)`；`UI` 下直接实例化 `scenes/ui/TopBar.tscn`、`Lobby.tscn`、`Scoreboard.tscn`（分别由 `TopBarView` / `LobbyView` / `ScoreboardView` 绑定），`GameController` 负责调度；对局世界（地图、坦克、子弹、爆炸）由 `GameController` 在回合开始时创建。`MainMenu.tscn` 与 `JoinRoom.tscn` 同样直接包含完整的原生节点树，不依赖脚本临时拼装控件。
+`HostGame.tscn` 包含 `World`、`Camera2D` 与 `UI(CanvasLayer)`；`UI` 下直接实例化 `scenes/ui/TopBar.tscn`、`Lobby.tscn`、`Scoreboard.tscn`（分别由 `TopBarView` / `LobbyView` / `ScoreboardView` 绑定），`GameController` 负责调度。`MainMenu.tscn` 与 `JoinRoom.tscn` 同样直接包含完整的原生节点树，不依赖脚本临时拼装控件。
+
+对局中反复生成的玩法对象也都是原生场景，放在 `scenes/gameplay/`：
+
+| 场景 | 根脚本 | 场景内节点 |
+| --- | --- | --- |
+| `scenes/gameplay/Tank.tscn` | `TankController` | `Body`（1.3×1.5 矩形碰撞体）、`Hull` / `TurretVisual` 贴图、`TurretPivot`、`NameTagAnchor/NameTag`（`RemoteTransform2D` 原生跟随坦克位置） |
+| `scenes/gameplay/CommonBullet.tscn` | `CommonBulletController` | `Visual`（半径 0.15 的圆形 `Polygon2D`） |
+| `scenes/gameplay/Roadblock.tscn` | — | `Collision`（0.2×3 碰撞体，层 1）、`Sprite`（`wall.png`） |
+| `scenes/gameplay/Explosion.tscn` | `ExplosionEffect` | 6 层 `CPUParticles2D`、`ExplosionAudio`、`SelfDestroy` |
+
+`GameController` 在回合开始时创建 `MapGenerator` 并实例化 `Tank.tscn` / `CommonBullet.tscn` / `Explosion.tscn`，`MapGenerator` 按墙边实例化 `Roadblock.tscn`；脚本只负责设置位置、身份与同步参数，不再在代码里拼节点。
 
 ### 加入握手
 
@@ -98,7 +109,7 @@ Esc 键统一由 `GameController._Input` 处理：计分板打开时先关计分
 - 坐标：Godot 标准 2D 坐标，y 轴向下；格子 `(x,y)` 中心 `((x+0.5)*3, (y+0.5)*3)`，`BlockDirection.Up` 是 `y-1` 方向。
 - `MapDataContainer` 按“边”存墙：`data[2x]` 为竖边、`data[2x+1]` 为横边，相邻格共享一堵墙。
 - 生成算法与原项目一致：随机尺寸 → 为每辆坦克挑选不重复出生格 → 全部边先设为墙 → BFS 检查出生格是否与第一个出生格互通 → 否则把所有墙按 10% 概率随机删掉再检查 → 连通后封闭四边。
-- 路障：每条墙边生成一个 `StaticBody2D`（碰撞体 0.2 × 3，层 1）挂 `wall.png`（168×768，缩放 0.005 → 0.84×3.84），是服务器开火射线和坦克碰撞的物理依据。
+- 路障：每条墙边实例化一个 `Roadblock.tscn`（`StaticBody2D` 碰撞体 0.2 × 3、层 1，`wall.png` 168×768 缩放 0.005 → 0.84×3.84；横向墙旋转 90°），是服务器开火射线和坦克碰撞的物理依据。
 - `WallGeometry` 从地图数据算出 `WallRect` 列表，供子弹反射和后端逻辑使用，不依赖物理引擎。
 - 相机：每局按地图世界尺寸 `(x*3, y*3)` 居中，`zoom = min(视口宽/地图宽, 视口高/地图高)`。
 

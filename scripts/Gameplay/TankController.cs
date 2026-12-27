@@ -29,10 +29,6 @@ public partial class TankController : CharacterBody2D
     private const float NameTagScale = 0.01f;
     private const float NameTagMaxWorldWidth = 2.6f;
 
-    private static Texture2D _hullTexture;
-    private static Texture2D _turretTexture;
-    private static Font _nameFont;
-
     public GameController Game { get; private set; }
     public ulong PlayerId { get; private set; }
     public string PlayerName { get; private set; } = string.Empty;
@@ -49,6 +45,7 @@ public partial class TankController : CharacterBody2D
     private Sprite2D _hull;
     private Sprite2D _turretSprite;
     private Node2D _turretPivot;
+    private Node2D _nameTagAnchor;
     private Label _nameTag;
     private CollisionShape2D _collision;
     private bool _ready;
@@ -106,101 +103,55 @@ public partial class TankController : CharacterBody2D
 
     public override void _Ready()
     {
-        CollisionLayer = 2;
-        CollisionMask = 3; // 墙(1) + 坦克(2)
-        MotionMode = MotionModeEnum.Floating;
-        SafeMargin = 0.02f;
+        // 节点树来自 scenes/gameplay/Tank.tscn：碰撞体、机身、炮塔与名字标签都在场景里配置。
+        _collision = GetNode<CollisionShape2D>("Body");
+        _hull = GetNode<Sprite2D>("Hull");
+        _turretPivot = GetNode<Node2D>("TurretPivot");
+        _turretSprite = _turretPivot.GetNode<Sprite2D>("TurretVisual");
+        _nameTagAnchor = GetNode<Node2D>("NameTagAnchor");
+        _nameTag = _nameTagAnchor.GetNode<Label>("NameTag");
 
-        var shape = new RectangleShape2D { Size = new Vector2(BodyWidth, BodyLength) };
-        _collision = new CollisionShape2D { Name = "Body", Shape = shape };
-        AddChild(_collision);
-
-        LoadSharedResources();
-        if (_hullTexture != null)
-        {
-            // 机身贴图车头朝下，旋转 180° 后车头朝坦克的本地正前方（Godot 的 -Y）。
-            _hull = new Sprite2D
-            {
-                Name = "Hull",
-                Texture = _hullTexture,
-                Scale = new Vector2(0.002f, 0.002f),
-                Rotation = Mathf.Pi,
-            };
-            AddChild(_hull);
-        }
-
-        _turretPivot = new Node2D
-        {
-            Name = "TurretPivot",
-            Position = Vector2.Zero,
-            Rotation = _initialTurretAngle,
-        };
-        AddChild(_turretPivot);
-
-        if (_turretTexture != null)
-        {
-            // 炮塔图炮管朝左，旋转 +90° 后炮管朝本地正前方；缩放 (0.0025, 0.002) 对应原项目 (0.25, 0.2)。
-            _turretSprite = new Sprite2D
-            {
-                Name = "TurretVisual",
-                Texture = _turretTexture,
-                Scale = new Vector2(0.0025f, 0.002f),
-                Rotation = Mathf.Pi / 2f,
-            };
-            _turretPivot.AddChild(_turretSprite);
-        }
-
-        _nameTag = new Label
-        {
-            Name = "NameTag",
-            TopLevel = true,
-            ZIndex = 100,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Text = PlayerName,
-        };
+        _turretPivot.Rotation = _initialTurretAngle;
+        _nameTag.Text = PlayerName;
         ApplyNameTagStyle(PlayerName);
-        AddChild(_nameTag);
-        _nameTag.TopLevel = true;
+        LayoutNameTag();
 
         if (IsLocalHuman)
         {
             Color tint = LocalPlayerTint;
-            if (_hull != null) _hull.Modulate = tint;
-            if (_turretSprite != null) _turretSprite.Modulate = tint;
+            _hull.Modulate = tint;
+            _turretSprite.Modulate = tint;
         }
 
         _ready = true;
-        UpdateNameTagTransform();
-    }
-
-    private static void LoadSharedResources()
-    {
-        if (_hullTexture == null && ResourceLoader.Exists("res://assets/art/tank_hull.png"))
-            _hullTexture = GD.Load<Texture2D>("res://assets/art/tank_hull.png");
-        if (_turretTexture == null && ResourceLoader.Exists("res://assets/art/tank_turret.png"))
-            _turretTexture = GD.Load<Texture2D>("res://assets/art/tank_turret.png");
-        if (_nameFont == null && ResourceLoader.Exists("res://assets/fonts/STKAITI.ttf"))
-            _nameFont = GD.Load<Font>("res://assets/fonts/STKAITI.ttf");
     }
 
     private void ApplyNameTagStyle(string text)
     {
+        if (_nameTag == null) return;
+
         // 对应原项目 TMP 的自动字号 3..6 与加粗（FaceDilate）：名字越长字号越小，保持在坦克下方 2.6 单位内。
         int length = Mathf.Max(1, text.Length);
         float worldFontSize = Mathf.Clamp(NameTagMaxWorldWidth / length, 0.30f, 0.72f);
         int pixelSize = Mathf.Max(1, Mathf.RoundToInt(worldFontSize / NameTagScale));
 
-        _nameTag.LabelSettings = new LabelSettings
+        LabelSettings settings = _nameTag.LabelSettings;
+        if (settings != null)
         {
-            Font = _nameFont,
-            FontSize = pixelSize,
-            FontColor = NameTagColor,
-            OutlineSize = 2,
-            OutlineColor = NameTagColor,
-        };
-        _nameTag.Scale = new Vector2(NameTagScale, NameTagScale);
+            // 字体、颜色、描边来自 Tank.tscn；复制一份后只改字号，避免多辆坦克共用同一份资源。
+            settings = (LabelSettings)settings.Duplicate();
+        }
+        else
+        {
+            settings = new LabelSettings
+            {
+                FontColor = NameTagColor,
+                OutlineSize = 2,
+                OutlineColor = NameTagColor,
+            };
+        }
+        settings.FontSize = pixelSize;
+        _nameTag.LabelSettings = settings;
     }
 
     /// <summary>名字标签始终水平放在坦克正下方，不随车身旋转。</summary>
@@ -209,14 +160,17 @@ public partial class TankController : CharacterBody2D
         return tankPosition + new Vector2(0f, offsetY);
     }
 
-    private void UpdateNameTagTransform()
+    /// <summary>
+    /// 只在生成时计算一次标签尺寸与居中偏移；之后由 Tank.tscn 里的 RemoteTransform2D
+    /// 逐帧同步到坦克位置，脚本不再每帧改 Label 的尺寸或位置。
+    /// </summary>
+    private void LayoutNameTag()
     {
-        if (_nameTag == null) return;
+        if (_nameTag == null || _nameTagAnchor == null) return;
         Vector2 min = _nameTag.GetMinimumSize();
         _nameTag.Size = new Vector2(Mathf.Max(min.X, 1f), Mathf.Max(min.Y, 1f));
-        _nameTag.Rotation = 0f;
-        Vector2 worldSize = _nameTag.Size * NameTagScale;
-        _nameTag.GlobalPosition = GlobalPosition + new Vector2(-worldSize.X * 0.5f, NameTagOffsetY);
+        // 锚点缩放为 0.01，标签在锚点本地坐标中水平居中并向下偏移 105（世界坐标 1.05）。
+        _nameTag.Position = new Vector2(-_nameTag.Size.X * 0.5f, NameTagOffsetY / NameTagScale);
     }
 
     /// <summary>炮塔当前的世界前向（炮管方向）。</summary>
@@ -255,9 +209,7 @@ public partial class TankController : CharacterBody2D
 
     public override void _Process(double delta)
     {
-        if (!_ready) return;
-        UpdateNameTagTransform();
-        if (!IsAlive || !IsLocalHuman) return;
+        if (!_ready || !IsAlive || !IsLocalHuman) return;
 
         bool fireHeld = InputBindings.IsHeld(GameAction.Fire);
         if (fireHeld && !_fireHeldLast)

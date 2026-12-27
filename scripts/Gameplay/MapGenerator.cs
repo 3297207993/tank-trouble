@@ -11,7 +11,7 @@ public partial class MapGenerator : Node2D
 {
     public const float MapScale = 3.0f;
 
-    private const string WallTexturePath = "res://assets/art/wall.png";
+    private const string RoadblockScenePath = "res://scenes/gameplay/Roadblock.tscn";
 
     public Vector2I MapSize { get; private set; } = new(100, 100);
     public Vector2 ScaledMapSize => new(MapSize.X * MapScale, MapSize.Y * MapScale);
@@ -28,8 +28,7 @@ public partial class MapGenerator : Node2D
     /// <summary>地图生成用的随机数发生器，可在测试里固定种子复现。</summary>
     public RandomNumberGenerator Rng { get; } = new();
 
-    private RectangleShape2D _wallShape;
-    private Texture2D _wallTexture;
+    private PackedScene _roadblockScene;
 
     public static float CellSize => MapScale;
 
@@ -40,6 +39,7 @@ public partial class MapGenerator : Node2D
             MapContainer = new Node2D { Name = "MapContainer" };
             AddChild(MapContainer);
         }
+        _roadblockScene ??= GD.Load<PackedScene>(RoadblockScenePath);
     }
 
     /// <summary>测试专用：直接注入一张构造好的地图，并同步格子尺寸与墙体几何。</summary>
@@ -133,36 +133,17 @@ public partial class MapGenerator : Node2D
         ClearWalls();
         if (MapContainer == null || CurrentMap == null) return;
 
-        EnsureWallResources();
-        if (_wallShape == null) return;
+        _roadblockScene ??= GD.Load<PackedScene>(RoadblockScenePath);
+        if (_roadblockScene == null) return;
 
         int index = 0;
         foreach (WallRect rect in WallRects)
         {
-            var body = new StaticBody2D
-            {
-                Name = $"Wall_{index++}",
-                Position = rect.Center,
-                Rotation = rect.IsHorizontal ? Mathf.Pi / 2f : 0f,
-                CollisionLayer = 1,
-                CollisionMask = 0,
-            };
-
-            var collision = new CollisionShape2D { Shape = _wallShape };
-            body.AddChild(collision);
-
-            if (_wallTexture != null)
-            {
-                // wall.png 是 168×768（PPU 200），对应世界尺寸 0.84×3.84；碰撞体仍是 0.2×3。
-                var sprite = new Sprite2D
-                {
-                    Name = "Sprite",
-                    Texture = _wallTexture,
-                    Scale = new Vector2(1f / 200f, 1f / 200f),
-                };
-                body.AddChild(sprite);
-            }
-
+            // 路障的碰撞体与墙贴图在 scenes/gameplay/Roadblock.tscn 里配置，这里只摆放实例。
+            StaticBody2D body = _roadblockScene.Instantiate<StaticBody2D>();
+            body.Name = $"Wall_{index++}";
+            body.Position = rect.Center;
+            body.Rotation = rect.IsHorizontal ? Mathf.Pi / 2f : 0f;
             MapContainer.AddChild(body);
         }
     }
@@ -172,13 +153,6 @@ public partial class MapGenerator : Node2D
     {
         ApplyMap(mapData);
         BuildWalls();
-    }
-
-    private void EnsureWallResources()
-    {
-        _wallShape ??= new RectangleShape2D { Size = new Vector2(WallGeometry.WallThickness, MapScale) };
-        if (_wallTexture == null && ResourceLoader.Exists(WallTexturePath))
-            _wallTexture = GD.Load<Texture2D>(WallTexturePath);
     }
 
     public void ClearWalls()

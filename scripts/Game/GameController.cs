@@ -16,6 +16,8 @@ public partial class GameController : Node2D
 
     private const float EndRoundDelay = 2.0f;
     private const float BulletSnapshotInterval = 0.05f;
+    private const string TankScenePath = "res://scenes/gameplay/Tank.tscn";
+    private const string BulletScenePath = "res://scenes/gameplay/CommonBullet.tscn";
 
     public bool IsServer { get; private set; }
     public bool IsClientOnly => !IsServer;
@@ -33,6 +35,8 @@ public partial class GameController : Node2D
 
     private Node2D _world;
     private Camera2D _camera;
+    private PackedScene _tankScene;
+    private PackedScene _bulletScene;
     private TopBarView _topBar;
     private LobbyView _lobby;
     private ScoreboardView _scoreboard;
@@ -579,7 +583,9 @@ public partial class GameController : Node2D
 
     private TankController CreateTankLocal(int roundId, ulong playerId, string name, bool isBot, Vector2 position, float rotation, float turretAngle, int ammo)
     {
-        var tank = new TankController { Name = $"Tank_{playerId}" };
+        _tankScene ??= GD.Load<PackedScene>(TankScenePath);
+        TankController tank = _tankScene.Instantiate<TankController>();
+        tank.Name = $"Tank_{playerId}";
         tank.Configure(this, roundId, playerId, name, isBot, position, rotation, turretAngle, ammo);
         _world.AddChild(tank);
         _tanks[playerId] = tank;
@@ -588,7 +594,9 @@ public partial class GameController : Node2D
 
     private BulletController CreateBulletLocal(int roundId, int netId, ulong shooterId, Vector2 position, Vector2 velocity)
     {
-        var bullet = new CommonBulletController { Name = $"Bullet_{netId}" };
+        _bulletScene ??= GD.Load<PackedScene>(BulletScenePath);
+        BulletController bullet = _bulletScene.Instantiate<CommonBulletController>();
+        bullet.Name = $"Bullet_{netId}";
         bullet.Configure(this, roundId, netId, shooterId, position, velocity);
         _world.AddChild(bullet);
         _bullets[netId] = bullet;

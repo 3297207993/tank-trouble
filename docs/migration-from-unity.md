@@ -1,7 +1,7 @@
 # Unity → Godot 迁移说明
 
 源项目：`d:/develop/unity/tank`（Unity 2022.3.34f1c1，Netcode for GameObjects 1.15 + UnityTransport，UI Toolkit + UGUI，2D 物理）。
-目标：本目录（Godot 4.7.2 Mono，C# / .NET 8，ENetMultiplayerPeer，Godot Control UI，CharacterBody2D + 自研子弹弹道）。
+目标：本目录（Godot 4.7.2 Mono，C# / .NET 8，ENetMultiplayerPeer，原生场景 + Theme UI，CharacterBody2D + 自研子弹弹道）。
 
 迁移原则：**玩法规则、数值、界面文案、局域网发现协议和“服务器权威 + 客户端预测”的基本思路保持不变**；只替换引擎绑定层，并修正两处照搬会出问题的实现细节（见“有意的改动”）。
 
@@ -27,15 +27,15 @@
 | `Settings/DisplaySettings.cs` | `scripts/UI/DisplaySettings.cs` | `Screen.SetResolution` → `DisplayServer.WindowSetSize/Mode` |
 | `Localization/Localization.cs` | `scripts/UI/Localization.cs` | 文案表原样迁移，补了“开房失败”一条 |
 | `PlayerPrefs` | `scripts/Core/SettingsStore.cs` → `user://settings.cfg` | 键名沿用 `tank.*` |
-| `game_obj/tank/TankController.cs` | `scripts/Gameplay/TankController.cs` | 驾驶、炮塔、开火、命中、同步 |
-| `game_obj/tank/TankNameTag.cs` | `TankController.ComputeNameTagPosition` + `NameTag` Label | 标签保持水平贴在坦克下方 |
+| `game_obj/tank/tank.prefab` + `TankController.cs` | `scenes/gameplay/Tank.tscn` + `scripts/Gameplay/TankController.cs` | 机身、炮塔、碰撞体与名字标签在场景中配置；脚本负责驾驶、炮塔、开火、命中、同步 |
+| `game_obj/tank/TankNameTag.cs` | `Tank.tscn` 的 `NameTag` Label + `TankController.ComputeNameTagPosition` | 标签保持水平贴在坦克下方，字号随名字长度自动调整 |
 | `game_obj/CustomComponents/FixedNetworkTransform.cs` | `TankController` 内的 `AddIncrement / ApplyIncrement / ApplyTankSnapshot` | 增量预测 + 快照校准 |
-| `game_obj/bullet/BulletController.cs` / `CommonBulletController.cs` | `scripts/Gameplay/BulletController.cs` / `CommonBulletController.cs` / `BulletBallistics.cs` | 普通子弹速度 6、寿命 30 秒 |
-| `game_obj/map/MapGenerator.cs`（含 `MapDataContainer`） | `scripts/Gameplay/MapGenerator.cs`、`MapDataContainer.cs`、`MapCodec.cs`、`WallGeometry.cs` | 生成算法一致，坐标改为 Godot y 向下 |
+| `game_obj/bullet/common/CommonBullet.prefab` + `BulletController.cs` / `CommonBulletController.cs` | `scenes/gameplay/CommonBullet.tscn` + `scripts/Gameplay/BulletController.cs` / `CommonBulletController.cs` / `BulletBallistics.cs` | 子弹外观在场景的 `Visual` 节点；普通子弹速度 6、寿命 30 秒 |
+| `game_obj/map/roadblock.prefab` + `MapGenerator.cs`（含 `MapDataContainer`） | `scenes/gameplay/Roadblock.tscn` + `scripts/Gameplay/MapGenerator.cs`、`MapDataContainer.cs`、`MapCodec.cs`、`WallGeometry.cs` | 路障碰撞体与贴图在场景中配置；生成算法一致，坐标改为 Godot y 向下 |
 | `game_obj/ai/AiTankController.cs` / `AiNavigation.cs` | `scripts/Gameplay/AiTankController.cs` / `AiNavigation.cs` | 决策与常量一致，物理查询换成 `DirectSpaceState` |
 | `game_obj/common/Timers.cs` | `scripts/Core/TimeGate.cs` | 语义一致 |
 | `game_obj/common/SelfDestroy.cs` | `scripts/Gameplay/SelfDestroy.cs` | 到点 `QueueFree` |
-| `game_obj/tank/Explore.prefab` + 4 张粒子贴图 + mp3 | `scripts/Gameplay/ExplosionEffect.cs` | 6 层 `CpuParticles2D` + `AudioStreamPlayer`，1.6 秒销毁 |
+| `game_obj/tank/Explore.prefab` + 4 张粒子贴图 + mp3 | `scenes/gameplay/Explosion.tscn` + `scripts/Gameplay/ExplosionEffect.cs` | 6 层 `CPUParticles2D` + `AudioStreamPlayer` + `SelfDestroy`，1.6 秒销毁 |
 | `Assets/Tests/EditMode` + `PlayMode` | `tests/TestRunner.cs` | 无头运行，用例逐项移植并补充 |
 | （新增） | `tests/E2EAgent.cs` | 端到端自动化驱动 |
 
@@ -58,6 +58,7 @@
 | `NetworkTransform`（子弹 / 路障 / 炮塔） | 子弹 20Hz 快照、路障随 `RoundStartRpc` 地图数据构建、炮塔 `TurretAngleRpc` | 路障无需逐个网络对象，客户端本地按同一地图数据建墙 |
 | `ListView` + `makeItem/bindItem` | `ScrollContainer` + `VBoxContainer` 每次重建行 | 避免复用样式残留；数据量很小 |
 | UXML / USS | 原生 `.tscn` 节点树 + `ui/theme/tank_theme.tres`（Theme 变体） | 配色、间距、字号取自原样式表；动态列表按行实例化子场景 |
+| Prefab（坦克 / 子弹 / 路障 / 爆炸） | 原生 `.tscn` 场景（`scenes/gameplay/`） | 节点树、碰撞体、贴图、粒子与音效在场景中配置，脚本只绑定节点与同步 |
 | `PlayerPrefs` | `ConfigFile`（`user://settings.cfg`） | 键名保持一致 |
 | `UnityEngine.Random` | `RandomNumberGenerator` | 测试可固定种子 |
 | `Debug.Log` | `GD.Print` / `GD.PushWarning` / `GD.PushError` | |
@@ -155,9 +156,9 @@ Unity 是 y 轴向上，`BlockDirection.Up` 对应 `y+1`；Godot 2D 标准是 y 
 
 ### 9. 音频与爆炸
 
-- `Explore.prefab` 的 6 层粒子（Flash 0.18s、Shockwave 0.35s、Smoke 0.65~1.05s、Fireball 0.32~0.58s、Debris 0.45~0.8s、Sparks 0.22~0.55s）按原参数（粒子数、速度、尺寸、寿命、颜色、层级、叠加混合）近似重建为 6 个 `CpuParticles2D`；贴图沿用原 4 张粒子 PNG。
-- 贴图在 Unity 里按世界单位 `startSize` 控制大小；Godot `CpuParticles2D.ScaleAmount*` 以贴图像素为 1，所以代码里除以贴图边长（glow 128 / puff 256 / ring 256 / shard 64）换算成世界尺寸。
-- 根节点挂 `AudioStreamPlayer` 播放 `explosion-in-the-cave.mp3` 与 `SelfDestroy(1.6s)`，对应原 `Explore.prefab` 的 `AudioSource` + `SelfDestroy`。
+- `Explore.prefab` 的 6 层粒子（Flash 0.18s、Shockwave 0.35s、Smoke 0.65~1.05s、Fireball 0.32~0.58s、Debris 0.45~0.8s、Sparks 0.22~0.55s）按原参数（粒子数、速度、尺寸、寿命、颜色、层级、叠加混合）近似重建为 `scenes/gameplay/Explosion.tscn` 里的 6 个 `CPUParticles2D`；贴图沿用原 4 张粒子 PNG。
+- 贴图在 Unity 里按世界单位 `startSize` 控制大小；Godot `CPUParticles2D.ScaleAmount*` 以贴图像素为 1，所以场景里的缩放量按贴图边长（glow 128 / puff 256 / ring 256 / shard 64）换算成世界尺寸。
+- 根节点下配置 `ExplosionAudio`（`AudioStreamPlayer` 播放 `explosion-in-the-cave.mp3`）与 `SelfDestroy(1.6s)`，对应原 `Explore.prefab` 的 `AudioSource` + `SelfDestroy`；`ExplosionEffect.Spawn` 只负责实例化场景、设置位置并播放。
 - 主音量用 Master 总线；启动时 `NetworkSession._Ready` 调用 `SoundSettings.ApplyOnStartup()` 与 `DisplaySettings.ApplyOnStartup()`，对应原 `RuntimeInitializeOnLoadMethod`。
 
 ### 10. 界面
@@ -182,7 +183,7 @@ Unity 是 y 轴向上，`BlockDirection.Up` 对应 `y+1`；Godot 2D 标准是 y 
 5. **开房失败提示**：端口被占用时在大厅提示，而不是静默无反应。
 6. **半自动大厅提示**：初始人数不足文案沿用 `lobby.waitingOrBot`（原版进入时先显示 `hintWaiting`，第一次刷新后变为 `waitingOrBot`）。
 7. **AI 开火冷却取源码值 1.0s**（原 `docs/ai.md` 写的 0.18s 与代码不一致）。
-8. **未移植**：ParrelSync、Unity MCP 插件、TextMeshPro 字体资产（SDF 图集）及原始 `.meta` / `.prefab` / `.unity` 文件；编辑器构建脚本 `Assets/Editor/BuildScript.cs` 没有对应迁移（改用 Godot 导出）。
+8. **未移植**：ParrelSync、Unity MCP 插件、TextMeshPro 字体资产（SDF 图集）及原始 `.meta` / `.prefab` / `.unity` 文件（Unity 预制体内容已改写为 `scenes/ui/` 与 `scenes/gameplay/` 下的原生 `.tscn` 场景）；编辑器构建脚本 `Assets/Editor/BuildScript.cs` 没有对应迁移（改用 Godot 导出）。
 
 ## 已知差异 / 限制
 
