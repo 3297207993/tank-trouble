@@ -67,7 +67,7 @@ Start-Process 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_w
 - `MapDataContainer` 尺寸、四方向读写、共享墙、边界墙、`ForEach`、连通性（含绕墙、封死格子、整面隔断）；
 - `MapCodec` 编解码往返；`WallGeometry` 墙矩形生成、子弹撞墙反射与速度守恒、圆与旋转矩形相交；
 - `MapGenerator` 坐标换算、`GenerateMap` 多随机种子下尺寸 5..19、出生格唯一且互通、四周封闭；
-- `AiNavigation` A*（直线走廊、绕墙不穿墙、目标不可达停在最近格、拉直回调、路点消费、清空）；
+- `AiNavigation`（内置 `AStar2D` 格子图；直线走廊、绕墙不穿墙、目标不可达停在最近格、拉直回调、路点消费、清空）；
 - `AiTankController.SolveIntercept` 提前量解算（静止 / 移动目标 / 无解）；
 - `DiscoveryProtocol` 报文往返、长中文名字 64 字节截断、错误 magic/版本/类型、截断包拒绝；`ServerAddress` 地址与端口解析；`TextUtil.ClampName`；
 - `GamePayloadCodec`：玩家列表、开局载荷、完整状态、子弹快照的二进制往返（含高位电脑 id）；

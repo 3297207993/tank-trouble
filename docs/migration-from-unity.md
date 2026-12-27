@@ -32,7 +32,7 @@
 | `game_obj/CustomComponents/FixedNetworkTransform.cs` | `TankController` 内的 `AddIncrement / ApplyIncrement / ApplyTankSnapshot` | 增量预测 + 快照校准 |
 | `game_obj/bullet/common/CommonBullet.prefab` + `BulletController.cs` / `CommonBulletController.cs` | `scenes/gameplay/CommonBullet.tscn` + `scripts/Gameplay/BulletController.cs` / `CommonBulletController.cs` / `BulletBallistics.cs` | 子弹外观在场景的 `Visual` 节点；普通子弹速度 6、寿命 30 秒 |
 | `game_obj/map/roadblock.prefab` + `MapGenerator.cs`（含 `MapDataContainer`） | `scenes/gameplay/Roadblock.tscn` + `scripts/Gameplay/MapGenerator.cs`、`MapDataContainer.cs`、`MapCodec.cs`、`WallGeometry.cs` | 路障碰撞体与贴图在场景中配置；生成算法一致，坐标改为 Godot y 向下 |
-| `game_obj/ai/AiTankController.cs` / `AiNavigation.cs` | `scripts/Gameplay/AiTankController.cs` / `AiNavigation.cs` | 决策与常量一致，物理查询换成 `DirectSpaceState` |
+| `game_obj/ai/AiTankController.cs` / `AiNavigation.cs` | `scripts/Gameplay/AiTankController.cs` / `AiNavigation.cs` | 决策与常量一致；寻路改用 Godot 内置 `AStar2D`；物理查询换成 `DirectSpaceState` |
 | `game_obj/common/Timers.cs` | `scripts/Core/TimeGate.cs` | 语义一致 |
 | `game_obj/common/SelfDestroy.cs` | `scripts/Gameplay/SelfDestroy.cs` | 到点 `QueueFree` |
 | `game_obj/tank/Explore.prefab` + 4 张粒子贴图 + mp3 | `scenes/gameplay/Explosion.tscn` + `scripts/Gameplay/ExplosionEffect.cs` | 6 层 `CPUParticles2D` + `AudioStreamPlayer` + `SelfDestroy`，1.6 秒销毁 |
@@ -126,7 +126,7 @@ Unity 是 y 轴向上，`BlockDirection.Up` 对应 `y+1`；Godot 2D 标准是 y 
 
 - 格子 `(x, y)` 中心 `((x+0.5)*3, (y+0.5)*3)`；
 - `Up` 边索引 `data[2x+1][y]`（与 `(x, y-1)` 的 `Down` 共享），`Down` 是 `data[2x+1][y+1]`，`Left/Right` 不变；
-- `AiNavigation` 的方向增量相应为 Up `(0,-1)`、Down `(0,1)`；
+- `AiNavigation` 用边墙数据把 `(x, y)` 格子连成 `AStar2D` 图（连接右/下相邻格，高度方向 y 向下），对应 Up `(0,-1)`、Down `(0,1)`；
 - 建墙：遍历所有竖边 `vx=0..XCount`、`y=0..YCount-1` 和横边 `hy=0..YCount`、`x=0..XCount-1`，共享边只生成一次；
 - 炮塔标签在坦克下方 = y 增大方向（`+1.05`）。
 

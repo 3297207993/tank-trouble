@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d37gqaa54fvfn"]
 
-[ext_resource type="Script" path="res://scripts/Gameplay/TankController.cs" id="1_734tf"]
-[ext_resource type="Texture2D" path="res://assets/art/tank_hull.png" id="2_qe5qi"]
-[ext_resource type="Texture2D" path="res://assets/art/tank_turret.png" id="3_qgqut"]
-[ext_resource type="FontFile" path="res://assets/fonts/STKAITI.ttf" id="4_itijq"]
+[ext_resource type="Script" uid="uid://bnr2fgukwogi4" path="res://scripts/Gameplay/TankController.cs" id="1_734tf"]
+[ext_resource type="Texture2D" uid="uid://dqyod2eqr57r5" path="res://assets/art/tank_hull.png" id="2_qe5qi"]
+[ext_resource type="Texture2D" uid="uid://ce5h5wexk2dwf" path="res://assets/art/tank_turret.png" id="3_qgqut"]
+[ext_resource type="FontFile" uid="uid://dg1cts24tnba8" path="res://assets/fonts/STKAITI.ttf" id="4_itijq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l3prf"]
 size = Vector2(1.3, 1.5)
@@ -48,7 +48,6 @@ scale = Vector2(0.01, 0.01)
 
 [node name="NameTag" type="Label" parent="NameTagAnchor" unique_id=1119728405]
 z_index = 100
-mouse_filter = 2
 label_settings = SubResource("LabelSettings_il56u")
 horizontal_alignment = 1
 vertical_alignment = 1
