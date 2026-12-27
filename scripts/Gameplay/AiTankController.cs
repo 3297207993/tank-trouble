@@ -154,7 +154,7 @@ public partial class AiTankController : Node
             Vector2 muzzle = _turret.GlobalPosition;
             Vector2 spawn = muzzle + _tank.TurretForward * BulletSpawnOffset;
             bool solved = SolveIntercept(spawn, _target.GlobalPosition, _targetVelocity, _tank.BulletSpeed, out Vector2 predicted, out float tt);
-            float errDeg = solved ? Mathf.RadToDeg(_tank.TurretForward.AngleTo((predicted - muzzle).Normalized())) : -1f;
+            float errDeg = solved ? Mathf.RadToDeg(MathUtil.SignedAngle(_tank.TurretForward, (predicted - muzzle).Normalized())) : -1f;
             bool pathClear = solved && IsShotPathClear(muzzle, predicted, _target);
             targetInfo = $"target={_target.PlayerId} dist={_tank.GlobalPosition.DistanceTo(_target.GlobalPosition):F2} clear={_targetShotClear} " +
                          $"solved={solved} tt={tt:F2} errDeg={errDeg:F2} pathClear={pathClear} muzzleSafe={MuzzleSafe()} fireDue={_fireLimit.IsDue(now)}";
@@ -377,7 +377,7 @@ public partial class AiTankController : Node
                 _tank.AimTurretTowards(aimDirection);
 
                 if (_fireLimit.IsDue(now) && _tank.Ammo > 0
-                    && Mathf.RadToDeg(_tank.TurretForward.AngleTo(aimDirection.Normalized())) <= AimTolerance
+                    && Mathf.Abs(Mathf.RadToDeg(MathUtil.SignedAngle(_tank.TurretForward, aimDirection))) <= AimTolerance
                     && IsShotPathClear(muzzle, predicted, _target)
                     && MuzzleSafe())
                 {

@@ -63,7 +63,7 @@ Start-Process 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_w
 
 覆盖范围（对应原项目 `Assets/Tests`，并补充了迁移新增的模块）：
 
-- `TimeGate` / `Timed<T>` 计时语义；
+- `TimeGate` / `Timed<T>` 计时语义；`MathUtil.SignedAngle` 角度符号（左/右/斜向）；
 - `MapDataContainer` 尺寸、四方向读写、共享墙、边界墙、`ForEach`、连通性（含绕墙、封死格子、整面隔断）；
 - `MapCodec` 编解码往返；`WallGeometry` 墙矩形生成、子弹撞墙反射与速度守恒、圆与旋转矩形相交；
 - `MapGenerator` 坐标换算、`GenerateMap` 多随机种子下尺寸 5..19、出生格唯一且互通、四周封闭；
@@ -76,7 +76,7 @@ Start-Process 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_w
 - `TankController` 初始弹药、子弹速度 / 寿命、生成前写入名字与 64 字节截断；名字标签偏移；
 - 子弹初速度与朝向、无墙匀速、撞墙反射；`SelfDestroy` 到点销毁（异步）。
 
-最近一次本机运行结果：**19 passed, 0 failed, 1 skipped**（跳过项为无头模式只有一个可选分辨率，无法测试“切换到另一个分辨率”）。
+最近一次本机运行结果：**20 passed, 0 failed, 1 skipped**（跳过项为无头模式只有一个可选分辨率，无法测试“切换到另一个分辨率”）。
 
 ### 2. 端到端场景（窗口模式，`tests/E2EAgent.cs`）
 
@@ -156,6 +156,7 @@ Get-Content tests\net_host.log, tests\net_client.log | Select-String '\[E2E\]'
 ## 代码约定
 
 - 编码 UTF-8；注释用中文；命名空间统一 `TankTrouble`。
+- 有符号夹角统一用 `MathUtil.SignedAngle`（内部 `atan2(cross, dot)`），不要假设 `Vector2.AngleTo` 是无符号角；Godot 4.7 里 `AngleTo` 返回有符号角，角度容差比较要取 `Mathf.Abs`。
 - 服务器专属逻辑显式 `IsServer` 判断；客户端请求一律走 `GameController` 上的 `[Rpc(AnyPeer)]` 并由服务器用 `Multiplayer.GetRemoteSenderId()` 解析到发送者自己的坦克，不信任客户端传入的玩家 id。
 - 服务器 → 客户端的状态 RPC 标记 `RpcMode.Authority` 且 `CallLocal = false`：服务器先改本地状态，再用 `SendToReady` 逐个 `RpcId(peer, ...)` 发给“已进入 HostGame 且就绪”的客户端；`_notReadyPeers` 里的连接不会收到。
 - 高频、可丢的状态（坦克快照、子弹快照）用 `Unreliable`；其余用 `Reliable`。所有与局相关的 RPC 都带 `roundId`，客户端丢弃旧局残留包。

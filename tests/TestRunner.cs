@@ -34,6 +34,7 @@ public partial class TestRunner : Node
 
         Run("TimeGate", TestTimeGate);
         Run("Timed<T>", TestTimed);
+        Run("MathUtil", TestMathUtil);
 
         Run("MapDataContainer", TestMapDataContainer);
         Run("MapCodec", TestMapCodec);
@@ -157,6 +158,16 @@ public partial class TestRunner : Node
     }
 
     private static void Skip(string message) => throw new SkipException(message);
+
+    private void TestMathUtil()
+    {
+        Vector2 forward = Vector2.Up; // Godot 场景里坦克朝向本地 -Y
+        Near(Mathf.Pi * 0.5f, MathUtil.SignedAngle(forward, Vector2.Right), 0.0001f, "向右转应为正（顺时针）");
+        Near(-Mathf.Pi * 0.5f, MathUtil.SignedAngle(forward, Vector2.Left), 0.0001f, "向左转应为负（逆时针）");
+        Near(Mathf.Pi * 0.25f, MathUtil.SignedAngle(forward, new Vector2(1f, -1f)), 0.0001f, "右前方 45 度");
+        Near(-Mathf.Pi * 0.25f, MathUtil.SignedAngle(forward, new Vector2(-1f, -1f)), 0.0001f, "左前方 45 度");
+        Near(0f, MathUtil.SignedAngle(forward, Vector2.Zero), 0.0001f, "零向量返回 0");
+    }
 
     // ======================== TimeGate / Timed ========================
 
