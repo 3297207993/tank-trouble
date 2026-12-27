@@ -64,11 +64,13 @@ jobs:
           - label: Windows x86_64
             preset: Windows Desktop
             output: build/windows/TankTrouble.exe
+            data_dir: data_TankTrouble_windows_x86_64
             artifact: TankTrouble-windows-x86_64
             slug: windows-x86_64
           - label: Linux x86_64
             preset: Linux
             output: build/linux/TankTrouble.x86_64
+            data_dir: data_TankTrouble_linuxbsd_x86_64
             artifact: TankTrouble-linux-x86_64
             slug: linux-x86_64
     steps:
@@ -83,8 +85,8 @@ jobs:
         with:
           godot-version: ${{ env.GODOT_VERSION }}
           export-templates: "true"
-      - name: 构建 C# 工程（Release）
-        run: dotnet build TankTrouble.csproj -c Release
+      - name: 构建 C# 工程
+        run: dotnet build TankTrouble.csproj -c Debug
       - name: 导入 Godot 资源
         run: '"$GODOT_BIN" --headless --path . --import'
       - name: 导出 ${{ matrix.preset }}
@@ -92,6 +94,18 @@ jobs:
           set -euo pipefail
           mkdir -p "$(dirname "${{ matrix.output }}")"
           "$GODOT_BIN" --headless --path . --export-release "${{ matrix.preset }}" "${{ matrix.output }}"
+      - name: 校验导出产物
+        run: |
+          set -euo pipefail
+          out_dir="$(dirname "${{ matrix.output }}")"
+          data_dir="$out_dir/${{ matrix.data_dir }}"
+          # C# 导出必须生成 .NET 程序集目录；缺少 TankTrouble.sln 时 Godot 会跳过 dotnet publish 但仍然返回 0
+          if [ ! -f "$data_dir/TankTrouble.dll" ]; then
+            echo "::error::导出结果缺少 $data_dir/TankTrouble.dll，请检查 TankTrouble.sln 是否存在"
+            ls -la "$out_dir"
+            exit 1
+          fi
+          ls -l "${{ matrix.output }}" "$out_dir/TankTrouble.pck" "$data_dir/TankTrouble.dll"
       - name: 计算版本号
         id: version
         run: |

@@ -115,6 +115,7 @@ git push origin v1.0.0
 ```text
 project.godot             Godot 工程配置（主场景、自动加载、输入无关的物理/显示参数）
 TankTrouble.csproj        C# 工程（Godot.NET.Sdk 4.7.2，net8.0）
+TankTrouble.sln           C# 解决方案（Godot .NET 导出必需；缺少它导出时会跳过 dotnet publish，导出包启动即崩溃）
 export_presets.cfg        导出预设：Windows Desktop（x86_64）与 Linux（x86_64）
 .github/
   actions/setup-godot/    安装并缓存 Godot Mono 编辑器与导出模板的复合 Action
@@ -174,7 +175,7 @@ docs/                         架构、开发调试、Unity→Godot 迁移对照
 ## 迁移状态与已知限制
 
 - 游戏本体、联机、UI、设置、AI、局域网发现和自动化测试均已在本机验证通过（测试记录见 [开发与调试](docs/development.md)）。
-- 本机未安装 Godot 导出模板，**本地导出流程尚未验证**；导出包由 GitHub Actions（`ci.yml` / `release.yml`）在 Linux 上安装 4.7.2 Mono 导出模板后构建，首次打标签发布后建议实际下载 Release 包跑一遍联机确认。
+- 导出包由 GitHub Actions（`ci.yml` / `release.yml`）在 Linux 上使用 4.7.2 Mono 导出模板构建。C# 导出必须带 `TankTrouble.sln`（Godot 据此执行 `dotnet publish` 生成 `data_TankTrouble_<平台>_x86_64/` 程序集目录），CI 的「校验导出产物」步骤会检查该目录；缺少它时 Godot 仍返回 0 但导出包启动即崩溃。
 - 没有在真正跨机器的局域网 / 防火墙环境下实测（本机多进程下走通了多网卡组播发现、回环发现和手动地址两条路径）。
 - 电脑玩家的调试用 Gizmos 未移植，改为 `--ai-debug` 日志（每秒打印目标、遮挡、提前量、开火条件）。
 - 迁移过程中修正的两处原实现问题：① 移动增量改为可靠传输，避免原 `FixedNetworkTransform` 丢包后 tick 永远追不上导致的持续偏移；② 坦克原地转向不再被“下一小步是否会碰墙”的检测卡死（原实现搬到 CharacterBody2D 后会让电脑玩家贴墙转不了身）。

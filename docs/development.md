@@ -118,11 +118,12 @@ Get-Content tests\net_host.log, tests\net_client.log | Select-String '\[E2E\]'
 ## 构建与导出
 
 - 导出预设写在 `export_presets.cfg`：`Windows Desktop`（x86_64，输出 `build/windows/TankTrouble.exe`）与 `Linux`（x86_64，输出 `build/linux/TankTrouble.x86_64`）；不需要区分服务器包和客户端包。
-- 本机未安装导出模板，本地导出尚未验证。需要安装 **Godot 4.7.2 Mono 导出模板**（编辑器 `Editor > Manage Export Templates`，或把 `Godot_v4.7.2-stable_mono_export_templates.tpz` 里的 `templates` 目录解压到 `%APPDATA%\Godot\export_templates\4.7.2.stable.mono\`）。
-- 命令行导出示例（模板安装后，先构建 Release 再导出）：
+- **`TankTrouble.sln` 是 C# 导出必需的**：Godot 的 .NET 导出插件只在检测到解决方案文件时才执行 `dotnet publish`，把程序集和 .NET 运行时输出到 `data_TankTrouble_<平台>_x86_64/`（Linux 平台名是 `linuxbsd`）。缺少 `.sln` 时 `--export-release` 仍返回 0，但导出包只有 `.exe`/`.pck`，启动即崩溃。CI 的「校验导出产物」步骤会检查 `data_*/TankTrouble.dll` 是否存在。
+- 本机未把导出模板安装到标准目录，需要时可安装 **Godot 4.7.2 Mono 导出模板**（编辑器 `Editor > Manage Export Templates`，或把 `Godot_v4.7.2-stable_mono_export_templates.tpz` 里的 `templates` 目录解压到 `%APPDATA%\Godot\export_templates\4.7.2.stable.mono\`）。
+- 命令行导出示例（模板安装后；先构建 Debug 供编辑器侧加载脚本，`--export-release` 时 Godot 会自己以 `ExportRelease` 配置执行 `dotnet publish`）：
 
 ```powershell
-dotnet build TankTrouble.csproj -c Release
+dotnet build TankTrouble.csproj -c Debug
 & 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path . --import
 & 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path . --export-release 'Windows Desktop' build/windows/TankTrouble.exe
 & 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path . --export-release 'Linux' build/linux/TankTrouble.x86_64
