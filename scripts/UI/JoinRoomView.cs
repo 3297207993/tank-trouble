@@ -6,15 +6,12 @@ using Godot;
 namespace TankTrouble;
 
 /// <summary>
-/// 加入房间界面：附近的房间列表 + 名字 / 地址 / 端口表单。
-/// 对应原项目 ClientViewManager + ClientView.uxml/uss；“附近的房间”数据来自 RoomBrowser。
+/// 加入房间界面：界面布局定义在 scenes/JoinRoom.tscn，房间行来自 scenes/ui/RoomRow.tscn。
+/// 本脚本负责表单校验、DNS 解析、连接流程与附近的房间列表刷新。
 /// </summary>
 public partial class JoinRoomView : Control
 {
     private const string MenuScenePath = "res://scenes/MainMenu.tscn";
-    private static readonly Color FieldBg = new(245f / 255f, 242f / 255f, 234f / 255f);
-    private static readonly Color FieldText = new(32f / 255f, 36f / 255f, 42f / 255f);
-    private static readonly Color ErrorColor = new(0.93f, 0.41f, 0.35f);
 
     private Label _title;
     private Label _subtitle;
@@ -32,8 +29,9 @@ public partial class JoinRoomView : Control
     private Label _tip;
     private Button _okButton;
     private Button _quitButton;
-
     private RoomBrowser _browser;
+    private PackedScene _roomRowScene;
+
     private ushort _defaultPort = NetworkSession.DefaultPort;
     private bool _connecting;
     private bool _destroyed;
@@ -42,12 +40,41 @@ public partial class JoinRoomView : Control
     public override void _Ready()
     {
         _destroyed = false;
-        Theme = UiKit.CreateTheme();
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        BuildUi();
+
+        _title = GetNode<Label>("%Title");
+        _subtitle = GetNode<Label>("%Subtitle");
+        _discoverTitle = GetNode<Label>("%DiscoverTitle");
+        _refreshButton = GetNode<Button>("%Refresh");
+        _roomScroll = GetNode<ScrollContainer>("%Rooms");
+        _roomList = GetNode<VBoxContainer>("%RoomList");
+        _discoverHint = GetNode<Label>("%DiscoverHint");
+        _nameLabel = GetNode<Label>("%NameLabel");
+        _addressLabel = GetNode<Label>("%AddressLabel");
+        _portLabel = GetNode<Label>("%PortLabel");
+        _nameInput = GetNode<LineEdit>("%NameInput");
+        _addressInput = GetNode<LineEdit>("%AddressInput");
+        _portInput = GetNode<LineEdit>("%PortInput");
+        _tip = GetNode<Label>("%Tip");
+        _okButton = GetNode<Button>("%Confirm");
+        _quitButton = GetNode<Button>("%Quit");
+        _browser = GetNode<RoomBrowser>("%RoomBrowser");
+        _roomRowScene = GD.Load<PackedScene>("res://scenes/ui/RoomRow.tscn");
 
         _defaultPort = NetworkSession.DefaultPort;
         _portInput.PlaceholderText = _defaultPort.ToString();
+
+        _okButton.Pressed += Connect;
+        _quitButton.Pressed += OnQuitPressed;
+        _refreshButton.Pressed += () => _browser.ProbeNow();
+        _nameInput.TextChanged += OnNameChanged;
+        _addressInput.TextChanged += OnAddressChanged;
+        _portInput.TextChanged += OnPortChanged;
+        _nameInput.TextSubmitted += _ => Connect();
+        _addressInput.TextSubmitted += _ => Connect();
+        _portInput.TextSubmitted += _ => Connect();
+
+        _browser.RoomsChanged += RefreshRooms;
+        _browser.RoomSelected += OnRoomSelected;
 
         NetworkSession.Instance.ConnectFailedNotify += OnConnectFailed;
         // 已连上房主、但还没收到“进入游戏”握手时房主离开，也视为连接失败，避免界面卡在“正在连接”。
@@ -55,7 +82,7 @@ public partial class JoinRoomView : Control
 
         _nameInput.Text = PlayerProfile.ClientName ?? string.Empty;
 
-        BuildUiLanguageState();
+        ApplyLanguage();
         RefreshRooms();
         RefreshInputState();
         _nameInput.GrabFocus();
@@ -76,154 +103,7 @@ public partial class JoinRoomView : Control
         }
     }
 
-    // ======================== 界面构建 ========================
-
-    private void BuildUi()
-    {
-        var background = new ColorRect
-        {
-            Name = "Background",
-            Color = new Color(20f / 255f, 33f / 255f, 55f / 255f, 1f),
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        AddChild(background);
-        UiKit.Fill(background);
-
-        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(center);
-        UiKit.Fill(center);
-
-        var card = new PanelContainer
-        {
-            Name = "Card",
-            CustomMinimumSize = new Vector2(640f, 0f),
-            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            MouseFilter = MouseFilterEnum.Stop,
-        };
-        card.AddThemeStyleboxOverride("panel", UiKit.Box(UiKit.CardGlass, 18, new Color(1f, 1f, 1f, 0.10f), 1, 44, 34, 44, 30));
-        center.AddChild(UiKit.Margin(card, 24, 24, 24, 24));
-
-        var body = UiKit.VBox(0);
-        card.AddChild(body);
-
-        _title = UiKit.Label("", 44, UiKit.Text);
-        body.AddChild(_title);
-
-        _subtitle = UiKit.Label("", 19, UiKit.TextMuted);
-        _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        body.AddChild(UiKit.Margin(_subtitle, 0, 0, 0, 20));
-
-        // ---- 附近的房间 ----
-        var discover = UiKit.VBox(0);
-        var discoverHead = UiKit.HBox(8);
-        _discoverTitle = UiKit.Label("", 22, UiKit.TextSoft);
-        _discoverTitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        discoverHead.AddChild(_discoverTitle);
-
-        _refreshButton = UiKit.Button("", UiKit.ButtonKind.Ghost, 19, 88, 34, 8);
-        _refreshButton.Name = "Refresh";
-        _refreshButton.Pressed += () => _browser?.ProbeNow();
-        discoverHead.AddChild(_refreshButton);
-        discover.AddChild(UiKit.Margin(discoverHead, 0, 0, 0, 8));
-
-        _roomList = UiKit.VBox(6);
-        _roomScroll = new ScrollContainer
-        {
-            Name = "Rooms",
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
-            SizeFlagsVertical = SizeFlags.ShrinkBegin,
-            CustomMinimumSize = new Vector2(0f, 0f),
-        };
-        _roomScroll.AddChild(_roomList);
-        discover.AddChild(_roomScroll);
-
-        _discoverHint = UiKit.Label("", 18, UiKit.TextMuted);
-        _discoverHint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _discoverHint.CustomMinimumSize = new Vector2(0f, 22f);
-        discover.AddChild(UiKit.Margin(_discoverHint, 0, 4, 0, 0));
-        body.AddChild(UiKit.Margin(discover, 0, 0, 0, 18));
-
-        // ---- 表单 ----
-        _nameLabel = AddFormRow(body, out _nameInput);
-        _addressLabel = AddFormRow(body, out _addressInput);
-        _portLabel = AddFormRow(body, out _portInput);
-        _nameInput.Name = "NameInput";
-        _addressInput.Name = "AddressInput";
-        _portInput.Name = "PortInput";
-
-        _nameInput.TextChanged += OnNameChanged;
-        _addressInput.TextChanged += OnAddressChanged;
-        _portInput.TextChanged += OnPortChanged;
-        _nameInput.TextSubmitted += _ => Connect();
-        _addressInput.TextSubmitted += _ => Connect();
-        _portInput.TextSubmitted += _ => Connect();
-
-        _tip = UiKit.Label("", 20, new Color(UiKit.Text.R, UiKit.Text.G, UiKit.Text.B, 0.8f), HorizontalAlignment.Center);
-        _tip.CustomMinimumSize = new Vector2(0f, 26f);
-        body.AddChild(_tip);
-
-        var actions = new HBoxContainer
-        {
-            Alignment = BoxContainer.AlignmentMode.Center,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        actions.AddThemeConstantOverride("separation", 26);
-        body.AddChild(UiKit.Margin(actions, 0, 18, 0, 0));
-
-        _okButton = UiKit.Button("", UiKit.ButtonKind.Primary, 29, 160, 52);
-        _okButton.Name = "Confirm";
-        _okButton.Pressed += Connect;
-        actions.AddChild(_okButton);
-
-        _quitButton = UiKit.Button("", UiKit.ButtonKind.Ghost, 29, 160, 52);
-        _quitButton.Name = "Quit";
-        _quitButton.Pressed += OnQuitPressed;
-        actions.AddChild(_quitButton);
-    }
-
-    private Label AddFormRow(VBoxContainer parent, out LineEdit input)
-    {
-        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 52f), MouseFilter = MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 0);
-
-        var label = UiKit.Label("", 28, UiKit.TextSoft, HorizontalAlignment.Right);
-        label.CustomMinimumSize = new Vector2(84f, 0f);
-        row.AddChild(UiKit.Margin(label, 0, 0, 18, 0));
-
-        input = new LineEdit
-        {
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0f, 52f),
-            SelectAllOnFocus = false,
-            CaretBlink = true,
-        };
-        input.AddThemeFontSizeOverride("font_size", 26);
-        input.AddThemeColorOverride("font_color", FieldText);
-        input.AddThemeColorOverride("font_selected_color", FieldText);
-        input.AddThemeColorOverride("caret_color", FieldText);
-        input.AddThemeColorOverride("selection_color", new Color(242f / 255f, 181f / 255f, 68f / 255f, 0.35f));
-        input.AddThemeColorOverride("font_placeholder_color", new Color(120f / 255f, 124f / 255f, 130f / 255f, 0.75f));
-        ApplyFieldStyle(input, false);
-        row.AddChild(input);
-
-        parent.AddChild(UiKit.Margin(row, 0, 0, 0, 14));
-        return label;
-    }
-
-    private static void ApplyFieldStyle(LineEdit edit, bool error)
-    {
-        Color border = error ? ErrorColor : new Color(1f, 1f, 1f, 0.10f);
-        Color focusBorder = error ? ErrorColor : UiKit.Amber;
-        StyleBoxFlat normal = UiKit.Box(FieldBg, 9, border, 1, 12, 0);
-        StyleBoxFlat focus = UiKit.Box(FieldBg, 9, focusBorder, 1, 12, 0);
-        edit.AddThemeStyleboxOverride("normal", normal);
-        edit.AddThemeStyleboxOverride("focus", focus);
-        edit.AddThemeStyleboxOverride("read_only", normal);
-    }
-
-    private void BuildUiLanguageState()
+    private void ApplyLanguage()
     {
         _english = Localization.Current == GameLanguage.English;
         float labelWidth = _english ? 112f : 84f;
@@ -240,14 +120,6 @@ public partial class JoinRoomView : Control
         _portLabel.Text = Localization.Get("join.port");
         _okButton.Text = Localization.Get("join.confirm");
         _quitButton.Text = Localization.Get("join.quit");
-
-        if (_browser == null)
-        {
-            _browser = new RoomBrowser { Name = "RoomBrowser" };
-            _browser.RoomsChanged += RefreshRooms;
-            _browser.RoomSelected += OnRoomSelected;
-            AddChild(_browser);
-        }
     }
 
     // ======================== 附近的房间 ========================
@@ -273,7 +145,12 @@ public partial class JoinRoomView : Control
 
         int count = _browser.Rooms.Count;
         foreach (DiscoveredRoom room in _browser.Rooms)
-            _roomList.AddChild(BuildRoomRow(room));
+        {
+            var row = _roomRowScene.Instantiate<RoomRow>();
+            row.Selected += OnRoomSelected;
+            _roomList.AddChild(row);
+            row.Bind(room, _english);
+        }
 
         // 最多露两行（52 + 6 间距），再多就列表内部滚动。
         _roomScroll.CustomMinimumSize = new Vector2(0f, Mathf.Min(116f, count == 0 ? 0f : count * 58f - 6f));
@@ -284,71 +161,11 @@ public partial class JoinRoomView : Control
             SetDiscoverHint(Localization.FormatCount("join.roomsFound", count), false);
     }
 
-    private Button BuildRoomRow(DiscoveredRoom room)
-    {
-        bool inGame = room.Info.InGame;
-        var row = new Button
-        {
-            Name = "RoomRow",
-            FocusMode = FocusModeEnum.None,
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-            CustomMinimumSize = new Vector2(0f, 52f),
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            ClipContents = true,
-            Modulate = inGame ? new Color(1f, 1f, 1f, 0.55f) : Colors.White,
-        };
-        row.AddThemeStyleboxOverride("normal", UiKit.Box(UiKit.White005, 8, null, 0, 14, 0));
-        row.AddThemeStyleboxOverride("hover", UiKit.Box(UiKit.White010, 8, null, 0, 14, 0));
-        row.AddThemeStyleboxOverride("pressed", UiKit.Box(UiKit.White016, 8, null, 0, 14, 0));
-        row.AddThemeStyleboxOverride("disabled", UiKit.Box(UiKit.White005, 8, null, 0, 14, 0));
-        row.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-
-        var content = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        content.AddThemeConstantOverride("separation", 0);
-        row.AddChild(content);
-        content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-
-        var main = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        main.AddThemeConstantOverride("separation", 12);
-
-        string roomName = string.IsNullOrEmpty(room.Info.RoomName) ? Localization.Get("join.unnamedRoom") : room.Info.RoomName;
-        Label nameLabel = UiKit.Label(roomName, 23, new Color(235f / 255f, 235f / 255f, 235f / 255f));
-        nameLabel.ClipText = true;
-        nameLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        nameLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        main.AddChild(nameLabel);
-
-        string hostName = string.IsNullOrEmpty(room.Info.HostName) ? Localization.Get("join.unknownHost") : room.Info.HostName;
-        Label hostLabel = UiKit.Label(hostName, 18, new Color(UiKit.Text.R, UiKit.Text.G, UiKit.Text.B, 0.5f));
-        hostLabel.ClipText = true;
-        hostLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        hostLabel.CustomMinimumSize = new Vector2(_english ? 130f : 140f, 0f);
-        hostLabel.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        main.AddChild(hostLabel);
-
-        content.AddChild(main);
-
-        Label players = UiKit.Label(Localization.FormatCount("join.roomPlayers", room.Info.Players), 19,
-            new Color(UiKit.Text.R, UiKit.Text.G, UiKit.Text.B, 0.65f), HorizontalAlignment.Right);
-        players.CustomMinimumSize = new Vector2(_english ? 92f : 64f, 0f);
-        players.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        content.AddChild(players);
-
-        Label state = UiKit.Label(Localization.Get(inGame ? "join.roomInGame" : "join.roomLobby"), 18, UiKit.Amber, HorizontalAlignment.Right);
-        state.CustomMinimumSize = new Vector2(_english ? 84f : 64f, 0f);
-        state.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        content.AddChild(state);
-
-        DiscoveredRoom captured = room;
-        row.Pressed += () => _browser?.SelectRoom(captured);
-        return row;
-    }
-
     private void SetDiscoverHint(string text, bool error)
     {
         if (_discoverHint == null) return;
         _discoverHint.Text = text;
-        _discoverHint.AddThemeColorOverride("font_color", error ? UiKit.Danger : UiKit.TextMuted);
+        _discoverHint.ThemeTypeVariation = error ? "DiscoverHintErrorLabel" : "DiscoverHintLabel";
     }
 
     private void OnRoomSelected(DiscoveredRoom room)
@@ -394,8 +211,9 @@ public partial class JoinRoomView : Control
         bool addressOk = ServerAddress.TryParse(_addressInput.Text, out _, out _, out string addressError);
         bool portOk = ServerAddress.TryParsePort(_portInput.Text, out _, out string portError);
 
-        ApplyFieldStyle(_addressInput, !addressEmpty && !addressOk);
-        ApplyFieldStyle(_portInput, !portEmpty && !portOk);
+        // 没填或填对了用主题里的默认输入框样式，填错了切到红色描边的变体。
+        _addressInput.ThemeTypeVariation = !addressEmpty && !addressOk ? "LineEditError" : string.Empty;
+        _portInput.ThemeTypeVariation = !portEmpty && !portOk ? "LineEditError" : string.Empty;
         _portInput.PlaceholderText = _defaultPort.ToString();
 
         // 名字必填：空着会沿用静态默认值“房主”，和大厅里的房主重名。
@@ -411,7 +229,7 @@ public partial class JoinRoomView : Control
     {
         if (_tip == null) return;
         _tip.Text = text;
-        _tip.AddThemeColorOverride("font_color", isError ? ErrorColor : new Color(UiKit.Text.R, UiKit.Text.G, UiKit.Text.B, 0.8f));
+        _tip.ThemeTypeVariation = isError ? "TipErrorLabel" : "TipLabel";
     }
 
     private async void Connect()

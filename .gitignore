@@ -5,3 +5,5 @@
 # Automated test output
 /tests/*.log
 /tests/screenshots/
+
+.mcp.json

@@ -1,0 +1,453 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_eae26"]
+[ext_resource type="Script" path="res://scripts/UI/SettingsOverlay.cs" id="2_a1ygn"]
+
+[node name="SettingsOverlay" type="Control" unique_id=2040257865]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_eae26")
+script = ExtResource("2_a1ygn")
+
+[node name="Scrim" type="ColorRect" parent="." unique_id=598776360]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.023529412, 0.043137256, 0.078431375, 0.62)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=600476112]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CardMargin" type="MarginContainer" parent="Center" unique_id=1913870638]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Card" type="PanelContainer" parent="Center/CardMargin" unique_id=42340460]
+custom_minimum_size = Vector2(920, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_type_variation = &"SettingsCardPanel"
+
+[node name="CardPadding" type="MarginContainer" parent="Center/CardMargin/Card" unique_id=416474131]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 38
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 38
+theme_override_constants/margin_bottom = 20
+
+[node name="Body" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding" unique_id=398633212]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1351053318]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SettingsTitleLabel"
+text = "设置"
+vertical_alignment = 1
+
+[node name="SubtitleMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=74313437]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 10
+
+[node name="Subtitle" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/SubtitleMargin" unique_id=1401599146]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SettingsSubtitleLabel"
+text = "调整按键、声音和画面，设置会自动保存"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Columns" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=405548824]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 44
+
+[node name="ControlsColumn" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns" unique_id=1592239852]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="ControlsTitleMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn" unique_id=228644588]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 6
+
+[node name="ControlsTitle" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/ControlsTitleMargin" unique_id=1607599572]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionTitleLabel"
+text = "按键设置"
+vertical_alignment = 1
+
+[node name="BindingRows" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn" unique_id=1259394158]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="KeyRow_Forward" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows" unique_id=493405958]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Action_Forward" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_Forward" unique_id=687052196]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+vertical_alignment = 1
+
+[node name="Key_Forward" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_Forward" unique_id=1028407213]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="KeyRow_Backward" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows" unique_id=832928011]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Action_Backward" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_Backward" unique_id=1229152774]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+vertical_alignment = 1
+
+[node name="Key_Backward" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_Backward" unique_id=643563637]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="KeyRow_TurnLeft" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows" unique_id=515713826]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Action_TurnLeft" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurnLeft" unique_id=379523054]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+vertical_alignment = 1
+
+[node name="Key_TurnLeft" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurnLeft" unique_id=1870653435]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="KeyRow_TurnRight" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows" unique_id=3311302]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Action_TurnRight" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurnRight" unique_id=1863257187]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+vertical_alignment = 1
+
+[node name="Key_TurnRight" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurnRight" unique_id=1598947845]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="KeyRow_TurretLeft" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows" unique_id=1112102881]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Action_TurretLeft" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurretLeft" unique_id=706822213]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+vertical_alignment = 1
+
+[node name="Key_TurretLeft" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurretLeft" unique_id=920085206]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="KeyRow_TurretRight" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows" unique_id=793061747]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Action_TurretRight" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurretRight" unique_id=1837238780]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+vertical_alignment = 1
+
+[node name="Key_TurretRight" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_TurretRight" unique_id=907870655]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="KeyRow_Fire" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows" unique_id=1407266003]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Action_Fire" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_Fire" unique_id=634548858]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+vertical_alignment = 1
+
+[node name="Key_Fire" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/BindingRows/KeyRow_Fire" unique_id=2091941797]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="HintMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn" unique_id=1629564201]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Hint" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/ControlsColumn/HintMargin" unique_id=2141291653]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallHintLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="GeneralColumn" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns" unique_id=578562499]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="AudioTitleMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn" unique_id=1751036837]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 6
+
+[node name="AudioTitle" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/AudioTitleMargin" unique_id=154503015]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionTitleLabel"
+text = "声音"
+vertical_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn" unique_id=791404679]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="VolumeLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/VolumeRow" unique_id=1144963655]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+text = "主音量"
+vertical_alignment = 1
+
+[node name="VolumeSlider" type="HSlider" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/VolumeRow" unique_id=411534791]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 30)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+value = 100.0
+
+[node name="VolumeValue" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/VolumeRow" unique_id=1573588273]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="DisplayTitleMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn" unique_id=446092614]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 6
+
+[node name="DisplayTitle" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/DisplayTitleMargin" unique_id=567235051]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionTitleLabel"
+text = "显示"
+vertical_alignment = 1
+
+[node name="DisplayRows" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn" unique_id=1972581069]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ResolutionRow" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/DisplayRows" unique_id=1472944778]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="ResolutionLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/DisplayRows/ResolutionRow" unique_id=100905521]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+text = "分辨率"
+vertical_alignment = 1
+
+[node name="ResolutionDropdown" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/DisplayRows/ResolutionRow" unique_id=1148723630]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="DisplayModeRow" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/DisplayRows" unique_id=1593825140]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="DisplayModeLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/DisplayRows/DisplayModeRow" unique_id=1345861275]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowLabel"
+text = "显示模式"
+vertical_alignment = 1
+
+[node name="FullscreenToggle" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/Columns/GeneralColumn/DisplayRows/DisplayModeRow" unique_id=1204440726]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"KeyButton"
+
+[node name="ActionsMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1968860999]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Actions" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin" unique_id=1278592658]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="ResetSettings" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=2097052703]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 21
+text = "恢复默认"
+
+[node name="Spacer" type="Control" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=666276424]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CloseSettings" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=1185307639]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 21
+text = "返回"
+
+[node name="ResolutionOptions" type="PanelContainer" parent="." unique_id=49591449]
+unique_name_in_owner = true
+visible = false
+z_index = 10
+clip_contents = true
+layout_mode = 0
+theme_type_variation = &"DropdownPanel"
+
+[node name="ResolutionScroll" type="ScrollContainer" parent="ResolutionOptions" unique_id=617128353]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ResolutionList" type="VBoxContainer" parent="ResolutionOptions/ResolutionScroll" unique_id=859707616]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2

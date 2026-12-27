@@ -33,7 +33,6 @@ public partial class GameController : Node2D
 
     private Node2D _world;
     private Camera2D _camera;
-    private CanvasLayer _uiLayer;
     private TopBarView _topBar;
     private LobbyView _lobby;
     private ScoreboardView _scoreboard;
@@ -78,12 +77,18 @@ public partial class GameController : Node2D
         Name = "HostGame";
         _world = GetNode<Node2D>("World");
         _camera = GetNode<Camera2D>("Camera2D");
-        _uiLayer = GetNode<CanvasLayer>("UI");
 
         Map = new MapGenerator { Name = "MapGenerator" };
         _world.AddChild(Map);
 
-        BuildUi();
+        // 顶部栏、大厅、计分板是 HostGame.tscn 里直接实例化的原生 UI 场景（顺序即叠放顺序）。
+        _topBar = GetNode<TopBarView>("UI/TopBar");
+        _lobby = GetNode<LobbyView>("UI/Lobby");
+        _scoreboard = GetNode<ScoreboardView>("UI/Scoreboard");
+        _topBar.Init(this);
+        _lobby.Init(this);
+        _scoreboard.Init(this);
+
         SubscribeSession();
         GetViewport().SizeChanged += FitCamera;
 
@@ -144,22 +149,6 @@ public partial class GameController : Node2D
         session.ClientJoinRequested -= OnClientJoinRequested;
         session.PeerDisconnectedNotify -= OnPeerDisconnectedNotify;
         session.ServerLeftNotify -= OnServerLeftNotify;
-    }
-
-    private void BuildUi()
-    {
-        // 添加顺序决定叠放：TopBar 在最下，大厅其次，计分板最上。
-        _topBar = new TopBarView();
-        _uiLayer.AddChild(_topBar);
-        _topBar.Init(this);
-
-        _lobby = new LobbyView();
-        _uiLayer.AddChild(_lobby);
-        _lobby.Init(this);
-
-        _scoreboard = new ScoreboardView();
-        _uiLayer.AddChild(_scoreboard);
-        _scoreboard.Init(this);
     }
 
     private void InitializeHostLobby()

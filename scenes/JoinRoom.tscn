@@ -1,12 +1,316 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/UI/JoinRoomView.cs" id="1_join"]
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_hyyst"]
+[ext_resource type="Script" path="res://scripts/UI/JoinRoomView.cs" id="2_6kctb"]
+[ext_resource type="Script" path="res://scripts/Network/RoomBrowser.cs" id="3_w1rcj"]
 
-[node name="JoinRoom" type="Control"]
+[node name="JoinRoom" type="Control" unique_id=264058239]
 layout_mode = 3
-anchors_preset = 15
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_join")
+mouse_filter = 2
+theme = ExtResource("1_hyyst")
+script = ExtResource("2_6kctb")
+
+[node name="Background" type="ColorRect" parent="." unique_id=703535053]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.078431375, 0.12941177, 0.21568628, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=16310031]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CardMargin" type="MarginContainer" parent="Center" unique_id=137057161]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Card" type="PanelContainer" parent="Center/CardMargin" unique_id=1582710238]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_type_variation = &"CardPanel"
+
+[node name="CardPadding" type="MarginContainer" parent="Center/CardMargin/Card" unique_id=1052325935]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 30
+
+[node name="Body" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding" unique_id=1417646115]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=789229192]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "加入房间"
+vertical_alignment = 1
+
+[node name="SubtitleMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1129417976]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 20
+
+[node name="Subtitle" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/SubtitleMargin" unique_id=1430332588]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SubtitleLabel"
+text = "选择附近的房间，或填入房主分享的地址与端口"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DiscoverMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1499969104]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 18
+
+[node name="Discover" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin" unique_id=2065324508]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="DiscoverHeadMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover" unique_id=1774909296]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 8
+
+[node name="DiscoverHead" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover/DiscoverHeadMargin" unique_id=1102445513]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="DiscoverTitle" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover/DiscoverHeadMargin/DiscoverHead" unique_id=1531575379]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DiscoverTitleLabel"
+text = "附近的房间"
+vertical_alignment = 1
+
+[node name="Refresh" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover/DiscoverHeadMargin/DiscoverHead" unique_id=1425935944]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 34)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 19
+text = "刷新"
+
+[node name="Rooms" type="ScrollContainer" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover" unique_id=66182555]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+horizontal_scroll_mode = 0
+
+[node name="RoomList" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover/Rooms" unique_id=2031561700]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="DiscoverHintMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover" unique_id=969509465]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="DiscoverHint" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/DiscoverMargin/Discover/DiscoverHintMargin" unique_id=1690986206]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DiscoverHintLabel"
+text = "正在搜索附近的房间…"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NameRowMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=912876308]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 14
+
+[node name="NameRow" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/NameRowMargin" unique_id=1495651415]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="NameLabelMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/NameRowMargin/NameRow" unique_id=1012319106]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 0
+
+[node name="NameLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/NameRowMargin/NameRow/NameLabelMargin" unique_id=121759272]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_type_variation = &"FieldLabel"
+text = "名字"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="NameInput" type="LineEdit" parent="Center/CardMargin/Card/CardPadding/Body/NameRowMargin/NameRow" unique_id=602642908]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AddressRowMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1126744995]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 14
+
+[node name="AddressRow" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/AddressRowMargin" unique_id=1635069182]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="AddressLabelMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/AddressRowMargin/AddressRow" unique_id=314456651]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 0
+
+[node name="AddressLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/AddressRowMargin/AddressRow/AddressLabelMargin" unique_id=1684232769]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_type_variation = &"FieldLabel"
+text = "地址"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="AddressInput" type="LineEdit" parent="Center/CardMargin/Card/CardPadding/Body/AddressRowMargin/AddressRow" unique_id=1394218719]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PortRowMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1592720992]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 14
+
+[node name="PortRow" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/PortRowMargin" unique_id=1359743787]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="PortLabelMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body/PortRowMargin/PortRow" unique_id=766013231]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 0
+
+[node name="PortLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/PortRowMargin/PortRow/PortLabelMargin" unique_id=1727354819]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_type_variation = &"FieldLabel"
+text = "端口"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PortInput" type="LineEdit" parent="Center/CardMargin/Card/CardPadding/Body/PortRowMargin/PortRow" unique_id=1813067694]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "7777"
+
+[node name="Tip" type="Label" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1474642654]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_type_variation = &"TipLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionsMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=316643585]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Actions" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin" unique_id=2001952077]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="Confirm" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=786766997]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 52)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+text = "确定"
+
+[node name="Quit" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=713898624]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 52)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GhostButton"
+text = "退出"
+
+[node name="RoomBrowser" type="Node" parent="." unique_id=1164950573]
+unique_name_in_owner = true
+script = ExtResource("3_w1rcj")

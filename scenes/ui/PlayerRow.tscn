@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_xqa4n"]
+[ext_resource type="Script" path="res://scripts/UI/PlayerRow.cs" id="2_cpde3"]
+
+[node name="PlayerRow" type="PanelContainer" unique_id=907456099]
+custom_minimum_size = Vector2(0, 64)
+theme = ExtResource("1_xqa4n")
+theme_type_variation = &"RowPanel"
+script = ExtResource("2_cpde3")
+
+[node name="RowMargin" type="MarginContainer" parent="." unique_id=1112719657]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 0
+
+[node name="Content" type="HBoxContainer" parent="RowMargin" unique_id=957121748]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Main" type="HBoxContainer" parent="RowMargin/Content" unique_id=757265260]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="NameLabel" type="Label" parent="RowMargin/Content/Main" unique_id=1645153074]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"PlayerNameLabel"
+text = "玩家"
+vertical_alignment = 1
+
+[node name="RoleBadge" type="PanelContainer" parent="RowMargin/Content/Main" unique_id=1093618137]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"RoleBadgePanel"
+
+[node name="RoleLabel" type="Label" parent="RowMargin/Content/Main/RoleBadge" unique_id=994714889]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"RoleLabel"
+text = "房主"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="RowMargin/Content/Main" unique_id=2030400897]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="IdLabel" type="Label" parent="RowMargin/Content" unique_id=530911298]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_type_variation = &"IdLabel"
+text = "ID: 1"
+vertical_alignment = 1
+
+[node name="Kick" type="Button" parent="RowMargin/Content" unique_id=1645947413]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 36)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DangerButton"
+text = "踢出"

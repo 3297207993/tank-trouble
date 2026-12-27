@@ -5,9 +5,8 @@ using Godot;
 namespace TankTrouble;
 
 /// <summary>
-/// 主菜单的设置面板：按键设置、主音量、分辨率与全屏。
-/// 对应原项目 StartView.uxml 里的 settingsOverlay + StartViewManager 中的设置逻辑。
-/// 改绑时的按键捕获与面板开关由 MainMenuController 统一处理。
+/// 设置面板：界面布局定义在 scenes/ui/SettingsOverlay.tscn，本脚本只负责按键改绑、音量、
+/// 分辨率下拉与显示模式切换。改绑时的按键捕获与面板开关由 MainMenuController 统一处理。
 /// </summary>
 public partial class SettingsOverlay : Control
 {
@@ -21,8 +20,6 @@ public partial class SettingsOverlay : Control
         { GameAction.TurretRight, "settings.action.turretRight" },
         { GameAction.Fire, "settings.action.fire" },
     };
-
-    private const string DropdownArrow = "▼";
 
     public event Action Closed;
 
@@ -51,6 +48,7 @@ public partial class SettingsOverlay : Control
     private PanelContainer _dropdownPopup;
     private ScrollContainer _dropdownScroll;
     private VBoxContainer _dropdownOptions;
+    private PackedScene _resolutionOptionScene;
     private readonly Dictionary<DisplayResolution, Button> _resolutionOptionButtons = new();
     private Button _selectedResolutionOption;
 
@@ -65,215 +63,50 @@ public partial class SettingsOverlay : Control
 
     public override void _Ready()
     {
-        Visible = false;
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        MouseFilter = MouseFilterEnum.Ignore;
+        _scrim = GetNode<ColorRect>("%Scrim");
+        _title = GetNode<Label>("%Title");
+        _subtitle = GetNode<Label>("%Subtitle");
+        _controlsTitle = GetNode<Label>("%ControlsTitle");
+        _hint = GetNode<Label>("%Hint");
+        _resetButton = GetNode<Button>("%ResetSettings");
+        _closeButton = GetNode<Button>("%CloseSettings");
 
-        _scrim = new ColorRect
-        {
-            Name = "Scrim",
-            Color = new Color(6f / 255f, 11f / 255f, 20f / 255f, 0.62f),
-            MouseFilter = MouseFilterEnum.Stop,
-        };
-        AddChild(_scrim);
-        UiKit.Fill(_scrim);
-        _scrim.GuiInput += OnScrimGuiInput;
-
-        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(center);
-        UiKit.Fill(center);
-
-        var card = new PanelContainer
-        {
-            Name = "Card",
-            MouseFilter = MouseFilterEnum.Stop,
-            CustomMinimumSize = new Vector2(920f, 0f),
-            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        };
-        card.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(13f / 255f, 23f / 255f, 39f / 255f, 0.96f), 18,
-            new Color(1f, 1f, 1f, 0.10f), 1, 38, 24, 38, 20));
-        center.AddChild(card);
-
-        var body = UiKit.VBox(0);
-        card.AddChild(body);
-
-        _title = UiKit.Label("", 32, UiKit.Text);
-        body.AddChild(_title);
-
-        _subtitle = UiKit.Label("", 17, UiKit.TextMuted);
-        body.AddChild(UiKit.Margin(_subtitle, 0, 0, 0, 10));
-
-        var columns = UiKit.HBox(44);
-        body.AddChild(columns);
-
-        // ---- 左列：按键设置 ----
-        var controlsColumn = UiKit.VBox(0);
-        controlsColumn.CustomMinimumSize = new Vector2(390f, 0f);
-        controlsColumn.SizeFlagsHorizontal = SizeFlags.Fill;
-        columns.AddChild(controlsColumn);
-
-        _controlsTitle = UiKit.Label("", 22, UiKit.AmberLight);
-        controlsColumn.AddChild(UiKit.Margin(_controlsTitle, 0, 0, 0, 6));
-
-        var bindingRows = UiKit.VBox(6);
-        controlsColumn.AddChild(bindingRows);
         foreach (GameAction action in InputBindings.Actions)
         {
-            var row = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 40f), MouseFilter = MouseFilterEnum.Ignore };
-            row.AddThemeConstantOverride("separation", 0);
-
-            var label = UiKit.Label(action.ToString(), 21, UiKit.TextSoft);
-            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            row.AddChild(label);
-
-            var button = new Button
-            {
-                FocusMode = FocusModeEnum.None,
-                MouseDefaultCursorShape = CursorShape.PointingHand,
-                CustomMinimumSize = new Vector2(170f, 36f),
-            };
-            button.Name = "Key_" + action;
-            button.AddThemeFontSizeOverride("font_size", 20);
+            _bindingLabels[action] = GetNode<Label>($"%Action_{action}");
+            Button button = GetNode<Button>($"%Key_{action}");
+            _bindingButtons[action] = button;
             GameAction captured = action;
             button.Pressed += () => BeginCapture(captured);
-            row.AddChild(button);
-
-            bindingRows.AddChild(row);
-            _bindingLabels[action] = label;
-            _bindingButtons[action] = button;
         }
 
-        _hint = UiKit.Label("", 15, UiKit.TextFaint);
-        _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        controlsColumn.AddChild(UiKit.Margin(_hint, 0, 6, 0, 0));
+        _audioTitle = GetNode<Label>("%AudioTitle");
+        _volumeLabel = GetNode<Label>("%VolumeLabel");
+        _volumeSlider = GetNode<HSlider>("%VolumeSlider");
+        _volumeValue = GetNode<Label>("%VolumeValue");
+        _displayTitle = GetNode<Label>("%DisplayTitle");
+        _resolutionLabel = GetNode<Label>("%ResolutionLabel");
+        _resolutionButton = GetNode<Button>("%ResolutionDropdown");
+        _displayModeLabel = GetNode<Label>("%DisplayModeLabel");
+        _fullscreenButton = GetNode<Button>("%FullscreenToggle");
 
-        // ---- 右列：声音 + 显示 ----
-        var generalColumn = UiKit.VBox(0);
-        generalColumn.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        columns.AddChild(generalColumn);
+        _dropdownPopup = GetNode<PanelContainer>("%ResolutionOptions");
+        _dropdownScroll = GetNode<ScrollContainer>("%ResolutionScroll");
+        _dropdownOptions = GetNode<VBoxContainer>("%ResolutionList");
+        _resolutionOptionScene = GD.Load<PackedScene>("res://scenes/ui/ResolutionOption.tscn");
 
-        _audioTitle = UiKit.Label("", 22, UiKit.AmberLight);
-        generalColumn.AddChild(UiKit.Margin(_audioTitle, 0, 0, 0, 6));
-
-        var volumeRow = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 40f), MouseFilter = MouseFilterEnum.Ignore };
-        _volumeLabel = UiKit.Label("", 21, UiKit.TextSoft);
-        _volumeLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        volumeRow.AddChild(_volumeLabel);
-
-        _volumeSlider = new HSlider
-        {
-            Name = "VolumeSlider",
-            MinValue = SoundSettings.MinVolumePercent,
-            MaxValue = SoundSettings.MaxVolumePercent,
-            Step = 1,
-            FocusMode = FocusModeEnum.None,
-            CustomMinimumSize = new Vector2(200f, 30f),
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        };
-        StyleSlider();
-        _volumeSlider.ValueChanged += OnVolumeSliderChanged;
-        volumeRow.AddChild(_volumeSlider);
-
-        _volumeValue = UiKit.Label("100%", 18, UiKit.TextSoft, HorizontalAlignment.Right);
-        _volumeValue.CustomMinimumSize = new Vector2(64f, 0f);
-        volumeRow.AddChild(_volumeValue);
-        generalColumn.AddChild(UiKit.Margin(volumeRow, 0, 0, 0, 6));
-
-        generalColumn.AddChild(UiKit.Spacer(false));
-
-        _displayTitle = UiKit.Label("", 22, UiKit.AmberLight);
-        generalColumn.AddChild(UiKit.Margin(_displayTitle, 0, 16, 0, 6));
-
-        var displayRows = UiKit.VBox(6);
-        generalColumn.AddChild(displayRows);
-
-        var resolutionRow = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 40f), MouseFilter = MouseFilterEnum.Ignore };
-        _resolutionLabel = UiKit.Label("", 21, UiKit.TextSoft);
-        _resolutionLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        resolutionRow.AddChild(_resolutionLabel);
-
-        _resolutionButton = new Button
-        {
-            Name = "ResolutionDropdown",
-            FocusMode = FocusModeEnum.None,
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-            CustomMinimumSize = new Vector2(180f, 36f),
-        };
-        _resolutionButton.AddThemeFontSizeOverride("font_size", 20);
         _resolutionButton.Pressed += ToggleDropdown;
-        resolutionRow.AddChild(_resolutionButton);
-        displayRows.AddChild(resolutionRow);
-
-        var modeRow = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 40f), MouseFilter = MouseFilterEnum.Ignore };
-        _displayModeLabel = UiKit.Label("", 21, UiKit.TextSoft);
-        _displayModeLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        modeRow.AddChild(_displayModeLabel);
-
-        _fullscreenButton = new Button
-        {
-            Name = "FullscreenToggle",
-            FocusMode = FocusModeEnum.None,
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-            CustomMinimumSize = new Vector2(180f, 36f),
-        };
-        _fullscreenButton.AddThemeFontSizeOverride("font_size", 20);
         _fullscreenButton.Pressed += OnFullscreenPressed;
-        modeRow.AddChild(_fullscreenButton);
-        displayRows.AddChild(modeRow);
-
-        // ---- 底部按钮 ----
-        var actions = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 40f), MouseFilter = MouseFilterEnum.Ignore };
-        body.AddChild(UiKit.Margin(actions, 0, 14, 0, 0));
-
-        _resetButton = UiKit.Button("", UiKit.ButtonKind.Ghost, 21, 170, 40);
-        _resetButton.Name = "ResetSettings";
         _resetButton.Pressed += ResetAll;
-        actions.AddChild(_resetButton);
-
-        actions.AddChild(UiKit.Spacer());
-
-        _closeButton = UiKit.Button("", UiKit.ButtonKind.Primary, 21, 170, 40);
-        _closeButton.Name = "CloseSettings";
         _closeButton.Pressed += Close;
-        actions.AddChild(_closeButton);
+        _scrim.GuiInput += OnScrimGuiInput;
 
-        // 分辨率下拉列表：绝对定位，手动贴到分辨率按钮下方，并置于最上层。
-        _dropdownPopup = new PanelContainer
-        {
-            Name = "ResolutionOptions",
-            Visible = false,
-            MouseFilter = MouseFilterEnum.Stop,
-            ZIndex = 10,
-            ClipContents = true,
-        };
-        _dropdownPopup.AddThemeStyleboxOverride("panel", UiKit.Box(UiKit.CardDark, 8, UiKit.White016, 1, 4, 4));
-        AddChild(_dropdownPopup);
+        _volumeSlider.MinValue = SoundSettings.MinVolumePercent;
+        _volumeSlider.MaxValue = SoundSettings.MaxVolumePercent;
+        _volumeSlider.Step = 1;
+        _volumeSlider.ValueChanged += OnVolumeSliderChanged;
 
-        _dropdownScroll = new ScrollContainer
-        {
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
-        };
-        _dropdownPopup.AddChild(_dropdownScroll);
-
-        _dropdownOptions = UiKit.VBox(2);
-        _dropdownScroll.AddChild(_dropdownOptions);
-
-        RefreshTexts();
-    }
-
-    private void StyleSlider()
-    {
-        StyleBoxFlat track = UiKit.Box(new Color(1f, 1f, 1f, 0.16f), 3, null, 0, 0, 3);
-        StyleBoxFlat fill = UiKit.Box(UiKit.Amber, 3, null, 0, 0, 3);
-        StyleBoxFlat fillHover = UiKit.Box(UiKit.AmberLight, 3, null, 0, 0, 3);
-        _volumeSlider.AddThemeStyleboxOverride("slider", track);
-        _volumeSlider.AddThemeStyleboxOverride("grabber_area", fill);
-        _volumeSlider.AddThemeStyleboxOverride("grabber_area_highlight", fillHover);
-        _volumeSlider.AddThemeIconOverride("grabber", UiKit.Grabber);
-        _volumeSlider.AddThemeIconOverride("grabber_highlight", UiKit.GrabberHover);
-        _volumeSlider.AddThemeIconOverride("grabber_disabled", UiKit.Grabber);
+        RefreshAll();
     }
 
     // ======================== 开关与刷新 ========================
@@ -332,47 +165,10 @@ public partial class SettingsOverlay : Control
             pair.Value.Text = capturing
                 ? Localization.Get("settings.pressKey")
                 : InputBindings.GetDisplayName(InputBindings.GetKey(pair.Key));
-            StyleKeyButton(pair.Value, capturing, false);
+            pair.Value.ThemeTypeVariation = capturing ? "KeyButtonCapturing" : "KeyButton";
         }
 
         _hint.Text = Localization.Get(_capturingAction.HasValue ? "settings.capturingHint" : "settings.hint");
-    }
-
-    private void StyleKeyButton(Button button, bool capturing, bool open)
-    {
-        if (capturing)
-        {
-            button.AddThemeStyleboxOverride("normal", UiKit.Box(UiKit.AmberMed, 8, UiKit.Amber, 1));
-            button.AddThemeStyleboxOverride("hover", UiKit.Box(new Color(242f / 255f, 181f / 255f, 68f / 255f, 0.22f), 8, UiKit.Amber, 1));
-            button.AddThemeStyleboxOverride("pressed", UiKit.Box(new Color(242f / 255f, 181f / 255f, 68f / 255f, 0.28f), 8, UiKit.Amber, 1));
-            button.AddThemeStyleboxOverride("disabled", UiKit.Box(UiKit.AmberMed, 8, UiKit.Amber, 1));
-            button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-            button.AddThemeColorOverride("font_color", UiKit.AmberLight);
-            button.AddThemeColorOverride("font_hover_color", UiKit.AmberLight);
-            button.AddThemeColorOverride("font_pressed_color", UiKit.AmberLight);
-        }
-        else if (open)
-        {
-            button.AddThemeStyleboxOverride("normal", UiKit.Box(UiKit.White012, 8, new Color(250f / 255f, 205f / 255f, 120f / 255f, 0.55f), 1));
-            button.AddThemeStyleboxOverride("hover", UiKit.Box(new Color(1f, 1f, 1f, 0.16f), 8, new Color(250f / 255f, 205f / 255f, 120f / 255f, 0.55f), 1));
-            button.AddThemeStyleboxOverride("pressed", UiKit.Box(UiKit.White012, 8, new Color(250f / 255f, 205f / 255f, 120f / 255f, 0.55f), 1));
-            button.AddThemeStyleboxOverride("disabled", UiKit.Box(UiKit.White006, 8, UiKit.White016, 1));
-            button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-            button.AddThemeColorOverride("font_color", UiKit.AmberLight);
-            button.AddThemeColorOverride("font_hover_color", UiKit.AmberLight);
-            button.AddThemeColorOverride("font_pressed_color", UiKit.AmberLight);
-        }
-        else
-        {
-            button.AddThemeStyleboxOverride("normal", UiKit.Box(UiKit.White006, 8, UiKit.White016, 1));
-            button.AddThemeStyleboxOverride("hover", UiKit.Box(UiKit.White012, 8, new Color(250f / 255f, 205f / 255f, 120f / 255f, 0.55f), 1));
-            button.AddThemeStyleboxOverride("pressed", UiKit.Box(UiKit.White012, 8, new Color(250f / 255f, 205f / 255f, 120f / 255f, 0.55f), 1));
-            button.AddThemeStyleboxOverride("disabled", UiKit.Box(UiKit.White006, 8, UiKit.White016, 1));
-            button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
-            button.AddThemeColorOverride("font_color", UiKit.Text);
-            button.AddThemeColorOverride("font_hover_color", UiKit.AmberLight);
-            button.AddThemeColorOverride("font_pressed_color", UiKit.AmberLight);
-        }
     }
 
     private void RefreshVolumeRow()
@@ -386,10 +182,10 @@ public partial class SettingsOverlay : Control
 
     public void RefreshDisplayRows()
     {
-        _resolutionButton.Text = DisplaySettings.Resolution + " " + DropdownArrow;
+        _resolutionButton.Text = DisplaySettings.Resolution + " ▼";
         _fullscreenButton.Text = Localization.Get(DisplaySettings.Fullscreen ? "settings.fullscreen" : "settings.windowed");
-        StyleKeyButton(_resolutionButton, false, _dropdownOpen);
-        StyleKeyButton(_fullscreenButton, false, false);
+        _resolutionButton.ThemeTypeVariation = _dropdownOpen ? "KeyButtonOpen" : "KeyButton";
+        _fullscreenButton.ThemeTypeVariation = "KeyButton";
         RefreshResolutionOptionStyles();
     }
 
@@ -398,27 +194,7 @@ public partial class SettingsOverlay : Control
         foreach (KeyValuePair<DisplayResolution, Button> pair in _resolutionOptionButtons)
         {
             bool selected = pair.Key.Equals(DisplaySettings.Resolution);
-            StyleResolutionOption(pair.Value, selected);
-        }
-    }
-
-    private static void StyleResolutionOption(Button option, bool selected)
-    {
-        if (selected)
-        {
-            option.AddThemeStyleboxOverride("normal", UiKit.Box(UiKit.AmberMed, 6));
-            option.AddThemeStyleboxOverride("hover", UiKit.Box(new Color(242f / 255f, 181f / 255f, 68f / 255f, 0.24f), 6));
-            option.AddThemeStyleboxOverride("pressed", UiKit.Box(UiKit.AmberMed, 6));
-            option.AddThemeColorOverride("font_color", UiKit.Amber);
-            option.AddThemeColorOverride("font_hover_color", UiKit.AmberLight);
-        }
-        else
-        {
-            option.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
-            option.AddThemeStyleboxOverride("hover", UiKit.Box(UiKit.White012, 6));
-            option.AddThemeStyleboxOverride("pressed", UiKit.Box(UiKit.White012, 6));
-            option.AddThemeColorOverride("font_color", UiKit.TextSoft);
-            option.AddThemeColorOverride("font_hover_color", UiKit.AmberLight);
+            pair.Value.ThemeTypeVariation = selected ? "ResolutionOptionSelectedButton" : "ResolutionOptionButton";
         }
     }
 
@@ -434,18 +210,18 @@ public partial class SettingsOverlay : Control
         if (!_dropdownOpen) return;
         _dropdownOpen = false;
         _dropdownPopup.Visible = false;
-        StyleKeyButton(_resolutionButton, false, false);
+        _resolutionButton.ThemeTypeVariation = "KeyButton";
     }
 
     private void SetDropdownOpen(bool open)
     {
         if (open)
         {
-            CloseCaptureWithoutRefresh();
+            StopCapture();
             BuildResolutionOptions();
             _dropdownOpen = true;
             _dropdownPopup.Visible = true;
-            StyleKeyButton(_resolutionButton, false, true);
+            _resolutionButton.ThemeTypeVariation = "KeyButtonOpen";
             PositionDropdown();
             Callable.From(ScrollToSelectedOption).CallDeferred();
         }
@@ -468,18 +244,9 @@ public partial class SettingsOverlay : Control
         foreach (DisplayResolution resolution in DisplaySettings.AvailableResolutions)
         {
             DisplayResolution captured = resolution;
-            var option = new Button
-            {
-                Name = $"Resolution_{resolution.Width}x{resolution.Height}",
-                Text = resolution.ToString(),
-                FocusMode = FocusModeEnum.None,
-                MouseDefaultCursorShape = CursorShape.PointingHand,
-                CustomMinimumSize = new Vector2(0f, 32f),
-                Alignment = HorizontalAlignment.Center,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            };
-            option.AddThemeFontSizeOverride("font_size", 18);
-            option.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+            var option = _resolutionOptionScene.Instantiate<Button>();
+            option.Name = $"Resolution_{resolution.Width}x{resolution.Height}";
+            option.Text = resolution.ToString();
             option.Pressed += () =>
             {
                 DisplaySettings.SetResolution(captured);
@@ -522,7 +289,7 @@ public partial class SettingsOverlay : Control
     private void BeginCapture(GameAction action)
     {
         CloseDropdown();
-        StopCapture();
+        if (_capturingAction.HasValue) _capturingAction = null;
         _capturingAction = action;
         _captureStartFrame = Engine.GetProcessFrames();
         RefreshBindingRows();
@@ -531,12 +298,6 @@ public partial class SettingsOverlay : Control
     public void StopCapture()
     {
         if (!_capturingAction.HasValue) return;
-        _capturingAction = null;
-        RefreshBindingRows();
-    }
-
-    private void CloseCaptureWithoutRefresh()
-    {
         _capturingAction = null;
         RefreshBindingRows();
     }

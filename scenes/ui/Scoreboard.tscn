@@ -1,0 +1,182 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_58vm8"]
+[ext_resource type="Script" path="res://scripts/UI/ScoreboardView.cs" id="2_u5t88"]
+
+[node name="Scoreboard" type="Control" unique_id=517646342]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_58vm8")
+script = ExtResource("2_u5t88")
+
+[node name="Scrim" type="ColorRect" parent="." unique_id=1035304218]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015686275, 0.03137255, 0.05490196, 0.7)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=361103255]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BoardMargin" type="MarginContainer" parent="Center" unique_id=698569920]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Board" type="PanelContainer" parent="Center/BoardMargin" unique_id=235068774]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_type_variation = &"SolidCardPanel"
+
+[node name="BoardPadding" type="MarginContainer" parent="Center/BoardMargin/Board" unique_id=994866713]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 22
+
+[node name="Body" type="VBoxContainer" parent="Center/BoardMargin/Board/BoardPadding" unique_id=1969702937]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=2120743013]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "计分板"
+vertical_alignment = 1
+
+[node name="SubtitleMargin" type="MarginContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=737878286]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 18
+
+[node name="Subtitle" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/SubtitleMargin" unique_id=1533742126]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SubtitleLabel"
+text = "先比击杀，再比存活；死亡越少越靠前"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HeadMargin" type="MarginContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=199478604]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 8
+
+[node name="Head" type="PanelContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin" unique_id=1050686302]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ScoreListHeadPanel"
+
+[node name="HeadRow" type="HBoxContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head" unique_id=705304525]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="HeadRank" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=778043176]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_type_variation = &"HeadLabel"
+text = "排名"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeadPlayer" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=448882440]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadLabel"
+text = "玩家"
+vertical_alignment = 1
+
+[node name="HeadKills" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=977775388]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+theme_type_variation = &"HeadLabel"
+text = "击杀"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="HeadDeaths" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=427891325]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+theme_type_variation = &"HeadLabel"
+text = "死亡"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="HeadSurvivals" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=570692272]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+theme_type_variation = &"HeadLabel"
+text = "存活"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ListScroll" type="ScrollContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=327795338]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 0
+horizontal_scroll_mode = 0
+
+[node name="ListBox" type="VBoxContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/ListScroll" unique_id=228083398]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CloseMargin" type="MarginContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=902104506]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="CloseCenter" type="CenterContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/CloseMargin" unique_id=655351812]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Close" type="Button" parent="Center/BoardMargin/Board/BoardPadding/Body/CloseMargin/CloseCenter" unique_id=1642883546]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 46)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 26
+text = "返回"

@@ -161,6 +161,6 @@ Get-Content tests\net_host.log, tests\net_client.log | Select-String '\[E2E\]'
 - 高频、可丢的状态（坦克快照、子弹快照）用 `Unreliable`；其余用 `Reliable`。所有与局相关的 RPC 都带 `roundId`，客户端丢弃旧局残留包。
 - 物理回调（子弹 `_PhysicsProcess` 里命中 / 销毁）中不要立刻 `RemoveChild` 物理体：先改字典与 `IsAlive`、隐藏并 `QueueFree()`；回合重置等非物理上下文再同步移除旧节点。
 - 新增网络状态时同步修改 `GamePayloadCodec` 并在 `TestRunner.TestGamePayloadCodec` 补往返测试。
-- UI 控件统一通过 `UiKit` 取颜色 / StyleBox；需要自动化的控件设 `Name`（`Key_<Action>`、`VolumeSlider`、`ResolutionDropdown` 等）。
+- UI 布局与视觉在 `.tscn` 和 `ui/theme/tank_theme.tres` 中维护：静态节点直接放在原生场景里，脚本用 `%UniqueName` 绑定（场景节点的 “Access as Unique Name”）；颜色 / 字体 / StyleBox 优先做成 Theme 变体并用 `theme_type_variation` 切换。动态列表（房间、玩家、计分行、分辨率选项）分别实例化 `scenes/ui/RoomRow.tscn`、`PlayerRow.tscn`、`ScoreRow.tscn`、`ResolutionOption.tscn`，行脚本只负责绑定数据。需要自动化测试的控件仍沿用原唯一名（`Key_<Action>`、`VolumeSlider`、`ResolutionDropdown`、`RoomList`、`Kick` 等），改名时同步更新 `tests/E2EAgent.cs`。
 - 新增操作项时：`GameAction` 枚举末尾追加、`InputBindings.DefaultKeys` 补默认键、`Localization` 补 `settings.action.*`、`SettingsOverlay.ActionTextKeys` 补映射。
 - 移动 / 重置相关的关键约束：`TankController.Configure` 必须在 `AddChild` 之前调用；`MapGenerator` 在 `GameController._Ready` 中先 `AddChild` 再使用；`ShowLobby` / `ShowScoreboard` 统一走 `GameController` 保持顶部栏互斥。

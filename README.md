@@ -100,9 +100,13 @@ Godot --headless --path . -- --e2e=ai_sim --bots=2 --seconds=30
 project.godot             Godot 工程配置（主场景、自动加载、输入无关的物理/显示参数）
 TankTrouble.csproj        C# 工程（Godot.NET.Sdk 4.7.2，net8.0）
 scenes/
-  MainMenu.tscn           主菜单（脚本动态构建 Control 界面）
-  JoinRoom.tscn           加入房间（附近的房间 + 表单）
-  HostGame.tscn           房主 / 客户端共用的联机与对局场景
+  MainMenu.tscn           主菜单（原生节点树 + 实例化 SettingsOverlay）
+  JoinRoom.tscn           加入房间（附近的房间 + 表单 + RoomBrowser）
+  HostGame.tscn           房主 / 客户端共用场景（实例化顶部栏 / 大厅 / 计分板）
+  ui/                     原生 UI 子场景：SettingsOverlay、TopBar、Lobby、Scoreboard、
+                          PlayerRow、ScoreRow、RoomRow、ResolutionOption
+ui/
+  theme/tank_theme.tres   原生 Theme：颜色、字体、StyleBox 与控件样式变体
 scripts/
   Autoload/NetworkSession.cs   ENet 传输、连接生命周期、加入握手
   Core/                       TimeGate/Timed、设置存储、文本/数学工具
@@ -111,13 +115,14 @@ scripts/
                               BulletController/CommonBulletController/BulletBallistics、AiTankController/AiNavigation、
                               ExplosionEffect、SelfDestroy
   Game/                       GameController（服务器权威对局/同步）、GameData、GamePayloadCodec
-  UI/                         UiKit、Localization、InputBindings/SoundSettings/DisplaySettings、
-                              MainMenuController、SettingsOverlay、JoinRoomView、LobbyView、ScoreboardView、TopBarView
+  UI/                         Localization、InputBindings/SoundSettings/DisplaySettings、
+                              MainMenuController、SettingsOverlay、JoinRoomView、LobbyView、
+                              ScoreboardView、TopBarView，以及行脚本 RoomRow/PlayerRow/ScoreRow
 assets/
   art/                        坦克机身/炮塔、墙、爆炸粒子贴图（来自原 Unity 项目）
   audio/explosion.mp3         爆炸音效
   fonts/STKAITI.ttf           界面与名字标签字体
-  ui/                         主菜单封面、悬停底图、顶部栏图标
+  ui/                         主菜单封面、悬停底图、顶部栏图标、滑块拖动手柄图标
 tests/
   TestRunner.cs/.tscn         无头单元测试
   E2EAgent.cs                 端到端自动化驱动（仅带 --e2e= 参数时激活）
@@ -130,10 +135,10 @@ docs/                         架构、开发调试、Unity→Godot 迁移对照
 | --- | --- |
 | 引擎 | Godot 4.7.2 Mono（Forward+，Windows D3D12） |
 | 语言 | C# / .NET 8 |
-| 场景 | 3 个 `.tscn`：MainMenu、JoinRoom、HostGame |
+| 场景 | 根场景 MainMenu / JoinRoom / HostGame + `scenes/ui/` 下 8 个原生 UI 子场景 |
 | 网络 | ENetMultiplayerPeer + `[Rpc]`；逻辑玩家 id（房主 1、真人 2..N、电脑 `2^63+`） |
 | 物理 | Godot 2D 物理（CharacterBody2D 碰撞移动、StaticBody2D 墙、DirectSpaceState 查询）+ 自研子弹弹道 |
-| UI | Godot Control 节点 + StyleBoxFlat / Theme 覆盖 |
+| UI | 原生 `.tscn` 节点树 + `ui/theme/tank_theme.tres` Theme；C# 只做文案 / 数据绑定与交互 |
 | 设置存储 | `user://settings.cfg`（ConfigFile，`tank.*` 键） |
 | 局域网发现 | UDP 47777 + 组播 239.255.42.99 + 每网卡定向广播（协议与原项目一致） |
 

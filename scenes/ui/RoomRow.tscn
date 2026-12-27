@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_ewbrq"]
+[ext_resource type="Script" path="res://scripts/UI/RoomRow.cs" id="2_nvi4d"]
+
+[node name="RoomRow" type="Button" unique_id=748743146]
+custom_minimum_size = Vector2(0, 52)
+clip_contents = true
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme = ExtResource("1_ewbrq")
+theme_type_variation = &"RoomRowButton"
+script = ExtResource("2_nvi4d")
+
+[node name="RowMargin" type="MarginContainer" parent="." unique_id=215042002]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 0
+
+[node name="Content" type="HBoxContainer" parent="RowMargin" unique_id=1530590855]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Main" type="HBoxContainer" parent="RowMargin/Content" unique_id=2001010950]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="RoomName" type="Label" parent="RowMargin/Content/Main" unique_id=1430002957]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RoomNameLabel"
+text = "房间名"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="HostName" type="Label" parent="RowMargin/Content/Main" unique_id=417553346]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"RoomHostLabel"
+text = "房主"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="PlayersLabel" type="Label" parent="RowMargin/Content" unique_id=1455252759]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"RoomPlayersLabel"
+text = "1 人"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="StateLabel" type="Label" parent="RowMargin/Content" unique_id=76902632]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"RoomStateLabel"
+text = "大厅"
+horizontal_alignment = 2
+vertical_alignment = 1

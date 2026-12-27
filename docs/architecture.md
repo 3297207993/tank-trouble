@@ -19,9 +19,9 @@ flowchart LR
 | --- | --- | --- |
 | `scenes/MainMenu.tscn` | `MainMenuController` | 主菜单、语言切换、设置面板（按键 / 音量 / 分辨率 / 全屏） |
 | `scenes/JoinRoom.tscn` | `JoinRoomView` + 子节点 `RoomBrowser` | 搜索局域网房间、校验名字 / 地址 / 端口、发起连接 |
-| `scenes/HostGame.tscn` | `GameController` | 房主 / 客户端共用：大厅、对局、计分板、顶部栏；World 与 UI 由脚本构建 |
+| `scenes/HostGame.tscn` | `GameController` | 房主 / 客户端共用：实例化顶部栏、大厅、计分板，负责联机与对局 |
 
-`HostGame.tscn` 只有 `World`、`Camera2D`、`UI(CanvasLayer)` 三个节点。界面（`TopBarView` / `LobbyView` / `ScoreboardView`）和世界（`MapGenerator`、坦克、子弹、爆炸）由 `GameController._Ready()` 创建。
+`HostGame.tscn` 包含 `World`、`Camera2D` 与 `UI(CanvasLayer)`；`UI` 下直接实例化 `scenes/ui/TopBar.tscn`、`Lobby.tscn`、`Scoreboard.tscn`（分别由 `TopBarView` / `LobbyView` / `ScoreboardView` 绑定），`GameController` 负责调度；对局世界（地图、坦克、子弹、爆炸）由 `GameController` 在回合开始时创建。`MainMenu.tscn` 与 `JoinRoom.tscn` 同样直接包含完整的原生节点树，不依赖脚本临时拼装控件。
 
 ### 加入握手
 
@@ -123,11 +123,12 @@ Esc 键统一由 `GameController._Input` 处理：计分板打开时先关计分
 
 ## 界面与设置
 
-- UI 用 Godot Control 在代码中构建（`UiKit` 统一提供颜色、字体、StyleBox、按钮与布局辅助），配色取自原 `TankTheme.uss`：深蓝卡片 `rgb(13,23,39)`、暖白文字 `rgb(244,239,228)`、琥珀强调 `rgb(242,181,68)`、危险色 `rgb(240,138,118)`。
+- UI 使用 Godot 原生资源：根场景 `scenes/MainMenu.tscn`、`JoinRoom.tscn`、`HostGame.tscn` 与 `scenes/ui/` 下的子场景（`SettingsOverlay`、`TopBar`、`Lobby`、`Scoreboard`、`PlayerRow`、`ScoreRow`、`RoomRow`、`ResolutionOption`）直接描述节点树；配色、字体、StyleBox 与按钮 / 标签 / 面板样式变体集中在 `ui/theme/tank_theme.tres`。配色取自原 `TankTheme.uss`：深蓝卡片 `rgb(13,23,39)`、暖白文字 `rgb(244,239,228)`、琥珀强调 `rgb(242,181,68)`、危险色 `rgb(240,138,118)`。
+- 脚本通过 `%UniqueName` 绑定需要刷新的控件（如 `%NewRoom`、`%Key_Forward`、`%RoomList`），运行时状态通过 `theme_type_variation` 切换（如按键按钮的 `KeyButton` / `KeyButtonCapturing`、行的 `RowPanel` / `RowPanelLocal`、输入框的 `LineEditError`）。
 - 字体 `STKAITI.ttf` 覆盖中文、英文、标点和 ▼ / × / 箭头等符号，无需回退字体。
-- 主菜单：封面 `start_bg.png` 铺满裁切，左下竖排文字链接，悬停显示 `start_hover_bg.png` 横向渐变；语言子菜单动态生成并在切换后立即刷新文案；设置浮层含按键改绑、音量滑块、分辨率下拉、窗口 / 全屏切换、恢复默认。
-- 加入房间：附近的房间最多露两行并内部滚动；房间按“大厅优先 → 人数多优先 → 房间名”排序；超过 4 秒没收到公告自动消失；点行回填地址端口。表单实时校验，地址自带端口时同步到端口栏；端口优先级：端口栏 > 地址里的端口 > 默认 7777。
-- 大厅 / 计分板：每次玩家列表变化整体重建行（人数很少，无需虚拟列表复用），避免样式残留；计分板排序为击杀降序 → 存活降序 → 死亡升序 → 玩家 id 升序。
+- 主菜单：封面 `start_bg.png` 铺满裁切，左下竖排文字链接，悬停显示 `start_hover_bg.png` 横向渐变；语言子菜单（中文 / English）定义在主场景中，切换后立即刷新文案；设置浮层含按键改绑、音量滑块、分辨率下拉、窗口 / 全屏切换、恢复默认，分辨率选项按 `ResolutionOption.tscn` 动态实例化。
+- 加入房间：附近的房间最多露两行并内部滚动；每个房间行由 `RoomRow.tscn` 实例化；房间按“大厅优先 → 人数多优先 → 房间名”排序；超过 4 秒没收到公告自动消失；点行回填地址端口。表单实时校验，地址自带端口时同步到端口栏；端口优先级：端口栏 > 地址里的端口 > 默认 7777。
+- 大厅 / 计分板：每次玩家列表变化按 `PlayerRow.tscn` / `ScoreRow.tscn` 实例化新行（人数很少，无需虚拟列表复用），由行脚本填充数据，避免样式残留；计分板排序为击杀降序 → 存活降序 → 死亡升序 → 玩家 id 升序。
 - 设置存储：`user://settings.cfg`，键名沿用 `tank.input.<Action>`、`tank.sound.volume`、`tank.display.width/height/fullscreen`、`tank.language`。
 - 显示设置：Godot 没有枚举显示器全部模式的 API，因此分辨率列表使用常见 16:9 / 16:10 分辨率按当前显示器尺寸过滤，并保证包含当前窗口分辨率；其余逻辑（去重排序、最接近 1920×1080、恢复默认、窗口 / 独占全屏）与原项目一致。
 

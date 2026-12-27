@@ -5,9 +5,8 @@ using Godot;
 namespace TankTrouble;
 
 /// <summary>
-/// 开始菜单：把按钮接到场景切换，并负责语言选择和设置面板。
-/// 对应原项目 StartViewManager + StartSceneControler；UI 用 Godot Control 在代码里构建，
-/// 版式与配色沿用 StartView.uxml / StartView.uss。
+/// 开始菜单：界面布局定义在 scenes/MainMenu.tscn，本脚本只负责按钮绑定、语言切换与设置面板联动。
+/// 对应原项目 StartViewManager + StartSceneControler。
 /// </summary>
 public partial class MainMenuController : Control
 {
@@ -16,7 +15,7 @@ public partial class MainMenuController : Control
     private Button _settingsButton;
     private Button _languageButton;
     private Button _quitButton;
-    private VBoxContainer _languageOptions;
+    private Control _languageOptionsMargin;
     private readonly List<(GameLanguage Language, Button Button)> _languageOptionButtons = new();
     private SettingsOverlay _settings;
     private bool _languageOptionsOpen;
@@ -25,10 +24,28 @@ public partial class MainMenuController : Control
 
     public override void _Ready()
     {
-        Name = "MainMenu";
-        Theme = UiKit.CreateTheme();
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        BuildUi();
+        _newRoomButton = GetNode<Button>("%NewRoom");
+        _joinRoomButton = GetNode<Button>("%JoinRoom");
+        _settingsButton = GetNode<Button>("%Settings");
+        _languageButton = GetNode<Button>("%Language");
+        _quitButton = GetNode<Button>("%Quit");
+        _languageOptionsMargin = GetNode<Control>("%LanguageOptionsMargin");
+        _settings = GetNode<SettingsOverlay>("%SettingsOverlay");
+
+        _newRoomButton.Pressed += OnNewRoomPressed;
+        _joinRoomButton.Pressed += OnJoinRoomPressed;
+        _settingsButton.Pressed += OpenSettings;
+        _languageButton.Pressed += ToggleLanguageOptions;
+        _quitButton.Pressed += OnQuitPressed;
+
+        // 语言选项在场景里预置为按钮，后续新增语种时在 MainMenu.tscn 里复制一个按钮并在这里登记即可。
+        Button chinese = GetNode<Button>("%Language_Chinese");
+        Button english = GetNode<Button>("%Language_English");
+        chinese.Pressed += () => SelectLanguage(GameLanguage.Chinese);
+        english.Pressed += () => SelectLanguage(GameLanguage.English);
+        _languageOptionButtons.Add((GameLanguage.Chinese, chinese));
+        _languageOptionButtons.Add((GameLanguage.English, english));
+
         Localization.LanguageChanged += RefreshTexts;
         RefreshTexts();
     }
@@ -36,100 +53,6 @@ public partial class MainMenuController : Control
     public override void _ExitTree()
     {
         Localization.LanguageChanged -= RefreshTexts;
-    }
-
-    private void BuildUi()
-    {
-        // 封面背景：全屏铺满并裁掉多余部分，不变形。
-        var background = new TextureRect
-        {
-            Name = "StartBg",
-            Texture = UiKit.LoadTexture("res://assets/ui/start_bg.png"),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        AddChild(background);
-        UiKit.Fill(background);
-
-        // 菜单贴左下角：左边距 72，下边距 48。
-        var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(margin);
-        UiKit.Fill(margin);
-        margin.AddThemeConstantOverride("margin_left", 72);
-        margin.AddThemeConstantOverride("margin_bottom", 48);
-
-        var menu = new VBoxContainer
-        {
-            Name = "Menu",
-            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-            SizeFlagsVertical = SizeFlags.ShrinkEnd,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        menu.AddThemeConstantOverride("separation", 8);
-        margin.AddChild(menu);
-
-        _newRoomButton = UiKit.LinkButton("", 26, 260, 44, UiKit.Amber, new Color(252f / 255f, 214f / 255f, 140f / 255f), UiKit.Amber, true);
-        _newRoomButton.Name = "NewRoom";
-        _newRoomButton.Pressed += OnNewRoomPressed;
-        menu.AddChild(_newRoomButton);
-
-        _joinRoomButton = UiKit.LinkButton("", 26, 260, 44, UiKit.TextSoft, UiKit.AmberLight, UiKit.Amber, true);
-        _joinRoomButton.Name = "JoinRoom";
-        _joinRoomButton.Pressed += OnJoinRoomPressed;
-        menu.AddChild(_joinRoomButton);
-
-        _settingsButton = UiKit.LinkButton("", 26, 260, 44, UiKit.TextSoft, UiKit.AmberLight, UiKit.Amber, true);
-        _settingsButton.Name = "Settings";
-        _settingsButton.Pressed += OpenSettings;
-        menu.AddChild(_settingsButton);
-
-        _languageButton = UiKit.LinkButton("", 26, 260, 44, UiKit.TextSoft, UiKit.AmberLight, UiKit.Amber, true);
-        _languageButton.Name = "Language";
-        _languageButton.Pressed += ToggleLanguageOptions;
-        menu.AddChild(_languageButton);
-
-        _languageOptions = new VBoxContainer
-        {
-            Name = "LanguageOptions",
-            Visible = false,
-            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        _languageOptions.AddThemeConstantOverride("separation", 2);
-        menu.AddChild(UiKit.Margin(_languageOptions, 0, 0, 0, 6));
-
-        BuildLanguageOptions();
-
-        _quitButton = UiKit.LinkButton("", 26, 260, 44, new Color(UiKit.Text.R, UiKit.Text.G, UiKit.Text.B, 0.45f), UiKit.TextSoft, UiKit.TextSoft, true);
-        _quitButton.Name = "Quit";
-        _quitButton.Pressed += OnQuitPressed;
-        menu.AddChild(_quitButton);
-
-        _settings = new SettingsOverlay { Name = "SettingsOverlay" };
-        AddChild(_settings);
-        _settings.Closed += OnSettingsClosed;
-    }
-
-    private void BuildLanguageOptions()
-    {
-        foreach (Node child in _languageOptions.GetChildren())
-        {
-            _languageOptions.RemoveChild(child);
-            child.QueueFree();
-        }
-        _languageOptionButtons.Clear();
-
-        foreach (GameLanguage language in Localization.SupportedLanguages)
-        {
-            GameLanguage captured = language;
-            Button option = UiKit.LinkButton(Localization.GetNativeLanguageName(language), 21, 220, 36,
-                new Color(UiKit.Text.R, UiKit.Text.G, UiKit.Text.B, 0.65f), new Color(252f / 255f, 214f / 255f, 140f / 255f), UiKit.Amber, false);
-            option.Name = "Language_" + language;
-            option.Pressed += () => SelectLanguage(captured);
-            _languageOptions.AddChild(UiKit.Margin(option, 24, 0, 0, 0));
-            _languageOptionButtons.Add((language, option));
-        }
     }
 
     private void OnNewRoomPressed()
@@ -155,11 +78,6 @@ public partial class MainMenuController : Control
         _settings.Open();
     }
 
-    private void OnSettingsClosed()
-    {
-        // 关闭设置后回到主菜单；焦点不参与键盘操作，避免空格/回车误触。
-    }
-
     private void ToggleLanguageOptions()
     {
         SetLanguageOptionsOpen(!_languageOptionsOpen);
@@ -168,7 +86,7 @@ public partial class MainMenuController : Control
     private void SetLanguageOptionsOpen(bool open)
     {
         _languageOptionsOpen = open;
-        _languageOptions.Visible = open;
+        _languageOptionsMargin.Visible = open;
         RefreshLanguageState();
     }
 
@@ -181,12 +99,12 @@ public partial class MainMenuController : Control
 
     private void RefreshLanguageState()
     {
-        _languageButton.AddThemeColorOverride("font_color", _languageOptionsOpen ? UiKit.AmberLight : UiKit.TextSoft);
+        // 主题里预置了链接按钮的几种状态变体：普通 / 展开高亮 / 语言未选中 / 语言选中。
+        _languageButton.ThemeTypeVariation = _languageOptionsOpen ? "MenuLinkExpandedButton" : "MenuLinkButton";
         foreach ((GameLanguage language, Button button) in _languageOptionButtons)
         {
             bool selected = language == Localization.Current;
-            button.AddThemeColorOverride("font_color", selected ? UiKit.Amber : new Color(UiKit.Text.R, UiKit.Text.G, UiKit.Text.B, 0.65f));
-            button.AddThemeColorOverride("font_hover_color", selected ? UiKit.AmberLight : new Color(252f / 255f, 214f / 255f, 140f / 255f));
+            button.ThemeTypeVariation = selected ? "LinkLanguageSelectedButton" : "LinkLanguageButton";
         }
     }
 

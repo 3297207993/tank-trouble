@@ -9,14 +9,14 @@
 
 | Unity 原文件 | Godot 目标文件 | 说明 |
 | --- | --- | --- |
-| `Assets/Scenes/start.unity` | `scenes/MainMenu.tscn` + `scripts/UI/MainMenuController.cs` | 主菜单；界面改为 C# 构建 |
-| `Assets/Scenes/Client.unity` | `scenes/JoinRoom.tscn` + `scripts/UI/JoinRoomView.cs` | 加入房间 |
-| `Assets/Scenes/Host.unity` | `scenes/HostGame.tscn` + `scripts/Game/GameController.cs` | 房主 / 客户端共用对局场景 |
-| `Assets/control/StartScene/StartViewManager.cs` + `StartSceneControler.cs` + UXML/USS | `scripts/UI/MainMenuController.cs`、`SettingsOverlay.cs`、`UiKit.cs` | 视觉与文案照原 USS/UXML 还原 |
-| `ClientViewManager.cs` + `ClientView.uxml/uss` | `scripts/UI/JoinRoomView.cs` | 表单校验、DNS、连接流程一致 |
-| `HostConnectionView/ConnectionViewManager.cs` + `ClientItemManager.cs` | `scripts/UI/LobbyView.cs` + `GameController` 的列表/踢人/加电脑逻辑 | 大厅行不再复用 ListView，改为每次重建（人数少） |
-| `ScoreTable/ScoreViewManager.cs` + `ScoreItemManager.cs` | `scripts/UI/ScoreboardView.cs` | 排序规则一致 |
-| `HostViewManager/HostTopCanvasManager.cs` | `scripts/UI/TopBarView.cs` | UGUI 两个图标按钮 → `TextureButton` |
+| `Assets/Scenes/start.unity` | `scenes/MainMenu.tscn` + `scenes/ui/SettingsOverlay.tscn` + `ui/theme/tank_theme.tres` | 主菜单；原生节点树 + Theme，脚本只做绑定与交互 |
+| `Assets/Scenes/Client.unity` | `scenes/JoinRoom.tscn` + `scenes/ui/RoomRow.tscn` | 加入房间 |
+| `Assets/Scenes/Host.unity` | `scenes/HostGame.tscn` + `scenes/ui/`（TopBar/Lobby/Scoreboard） | 房主 / 客户端共用对局场景 |
+| `Assets/control/StartScene/StartViewManager.cs` + `StartSceneControler.cs` + UXML/USS | `scripts/UI/MainMenuController.cs`、`SettingsOverlay.cs`、`scenes/ui/SettingsOverlay.tscn`、`ui/theme/tank_theme.tres` | 视觉与文案照原 USS/UXML 还原 |
+| `ClientViewManager.cs` + `ClientView.uxml/uss` | `scripts/UI/JoinRoomView.cs`、`RoomRow.cs`、`scenes/JoinRoom.tscn` | 表单校验、DNS、连接流程一致 |
+| `HostConnectionView/ConnectionViewManager.cs` + `ClientItemManager.cs` | `scripts/UI/LobbyView.cs`、`PlayerRow.cs`、`scenes/ui/Lobby.tscn` + `GameController` 的列表/踢人/加电脑逻辑 | 大厅行不再复用 ListView，改为每次实例化 `PlayerRow.tscn`（人数少） |
+| `ScoreTable/ScoreViewManager.cs` + `ScoreItemManager.cs` | `scripts/UI/ScoreboardView.cs`、`ScoreRow.cs`、`scenes/ui/Scoreboard.tscn` | 排序规则一致 |
+| `HostViewManager/HostTopCanvasManager.cs` | `scripts/UI/TopBarView.cs`、`scenes/ui/TopBar.tscn` | UGUI 两个图标按钮 → `TextureButton` |
 | `Network/HostController.cs` | `scripts/Autoload/NetworkSession.cs` | 0.1 秒延迟开房、退出时关闭连接、启动房间公告 |
 | `Network/ServerAddress.cs` | `scripts/Network/ServerAddress.cs` | 纯 C#，逻辑原样保留 |
 | `Network/LanDiscovery/DiscoveryProtocol.cs` | `scripts/Network/DiscoveryProtocol.cs` | 报文格式逐字节一致 |
@@ -57,7 +57,7 @@
 | `[ServerRpc]` / `[ClientRpc]` | `[Rpc(MultiplayerApi.RpcMode.AnyPeer / Authority)]` | 客户端请求按连接 id 解析到自己的坦克 |
 | `NetworkTransform`（子弹 / 路障 / 炮塔） | 子弹 20Hz 快照、路障随 `RoundStartRpc` 地图数据构建、炮塔 `TurretAngleRpc` | 路障无需逐个网络对象，客户端本地按同一地图数据建墙 |
 | `ListView` + `makeItem/bindItem` | `ScrollContainer` + `VBoxContainer` 每次重建行 | 避免复用样式残留；数据量很小 |
-| UXML / USS | C# 构建 `Control` + `StyleBoxFlat` + `UiKit` | 配色、间距、字号取自原样式表 |
+| UXML / USS | 原生 `.tscn` 节点树 + `ui/theme/tank_theme.tres`（Theme 变体） | 配色、间距、字号取自原样式表；动态列表按行实例化子场景 |
 | `PlayerPrefs` | `ConfigFile`（`user://settings.cfg`） | 键名保持一致 |
 | `UnityEngine.Random` | `RandomNumberGenerator` | 测试可固定种子 |
 | `Debug.Log` | `GD.Print` / `GD.PushWarning` / `GD.PushError` | |
@@ -162,9 +162,9 @@ Unity 是 y 轴向上，`BlockDirection.Up` 对应 `y+1`；Godot 2D 标准是 y 
 
 ### 10. 界面
 
-- 原 UI Toolkit 的 UXML/USS 不能直接导入 Godot，因此用 C# 逐个还原结构、字号、间距和配色；最终截图见 `docs/images/`。
+- 原 UI Toolkit 的 UXML/USS 不能直接导入 Godot，因此改写成 Godot 原生场景与 Theme：`MainMenu.tscn`、`JoinRoom.tscn`、`HostGame.tscn` 直接包含完整节点树，通用外观整理到 `ui/theme/tank_theme.tres` 的样式变体（`PrimaryButton`、`GhostButton`、`RowPanelLocal`、`KeyButton` 等），行控件拆为 `scenes/ui/PlayerRow.tscn`、`ScoreRow.tscn`、`RoomRow.tscn`、`ResolutionOption.tscn`。C# 脚本通过 `%UniqueName` 绑定节点，只负责文案刷新、数据绑定和交互逻辑；最终截图见 `docs/images/`。
 - 文字表（中文 / 英文）全部保留，新增一条 `lobby.hostFailed`（开房失败提示，原版开房失败只会停在空大厅）。
-- 计分板 / 大厅行不再依赖列表复用，样式不会残留，行为与原版一致。
+- 计分板 / 大厅行不再依赖列表复用，改为每次实例化行场景，样式不会残留，行为与原版一致。
 - 顶部栏的 `用户.png` 在原版白色战场背景上几乎不可见（浅灰图标）；Godot 版给两个图标加了深蓝 / 琥珀色调色，位置、大小不变。
 - 语言与设置面板：Esc 优先级、改绑中 Esc 取消、下拉展开时 Esc / 点外部先收起、恢复默认同步恢复三项设置，均与原版一致，并有端到端测试覆盖。
 

@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_qvorb"]
+[ext_resource type="Script" path="res://scripts/UI/LobbyView.cs" id="2_6a8ue"]
+
+[node name="Lobby" type="Control" unique_id=1153528839]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_qvorb")
+script = ExtResource("2_6a8ue")
+
+[node name="Scrim" type="ColorRect" parent="." unique_id=31564668]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.19215687, 0.3019608, 0.4745098, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=682121666]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CardMargin" type="MarginContainer" parent="Center" unique_id=908447870]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Card" type="PanelContainer" parent="Center/CardMargin" unique_id=1932721443]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_type_variation = &"SolidCardPanel"
+
+[node name="CardPadding" type="MarginContainer" parent="Center/CardMargin/Card" unique_id=784343041]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 26
+
+[node name="Body" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding" unique_id=895384510]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1552246649]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Head" unique_id=286225123]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "房间大厅"
+vertical_alignment = 1
+
+[node name="CountBadge" type="PanelContainer" parent="Center/CardMargin/Card/CardPadding/Body/Head" unique_id=2126871059]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"CountBadgePanel"
+
+[node name="CountLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/Head/CountBadge" unique_id=552550393]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LobbyCountLabel"
+text = "1 名玩家"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SubtitleMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1668730899]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 20
+
+[node name="Subtitle" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/SubtitleMargin" unique_id=1178390496]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SubtitleLabel"
+text = "同一局域网的朋友能直接看到这间房，人到齐后开始对局"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ListHeadMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1973529654]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 8
+
+[node name="ListHead" type="PanelContainer" parent="Center/CardMargin/Card/CardPadding/Body/ListHeadMargin" unique_id=219803616]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LobbyListHeadPanel"
+
+[node name="HeadRow" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/ListHeadMargin/ListHead" unique_id=1540965263]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="HeadName" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/ListHeadMargin/ListHead/HeadRow" unique_id=1386238837]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadLabel"
+text = "玩家"
+vertical_alignment = 1
+
+[node name="HeadId" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/ListHeadMargin/ListHead/HeadRow" unique_id=2086714540]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_type_variation = &"HeadLabel"
+text = "ID"
+vertical_alignment = 1
+
+[node name="HeadKick" type="Label" parent="Center/CardMargin/Card/CardPadding/Body/ListHeadMargin/ListHead/HeadRow" unique_id=1965431050]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_type_variation = &"HeadLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ListMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1572287748]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 8
+
+[node name="ListScroll" type="ScrollContainer" parent="Center/CardMargin/Card/CardPadding/Body/ListMargin" unique_id=1033580266]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 0
+horizontal_scroll_mode = 0
+
+[node name="ListBox" type="VBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/ListMargin/ListScroll" unique_id=1295317084]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HintLabel" type="Label" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1511561981]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_type_variation = &"LobbyHintLabel"
+vertical_alignment = 1
+
+[node name="ActionsMargin" type="MarginContainer" parent="Center/CardMargin/Card/CardPadding/Body" unique_id=1315931065]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Actions" type="HBoxContainer" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin" unique_id=379154034]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 2
+
+[node name="AddBot" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=1672916148]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 52)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GhostButton"
+text = "添加电脑"
+
+[node name="Quit" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=602160421]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 52)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GhostButton"
+text = "退出"
+
+[node name="Start" type="Button" parent="Center/CardMargin/Card/CardPadding/Body/ActionsMargin/Actions" unique_id=505090066]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 52)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "开始"

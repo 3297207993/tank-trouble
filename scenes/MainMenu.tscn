@@ -1,12 +1,159 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/UI/MainMenuController.cs" id="1_menu"]
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_l72w3"]
+[ext_resource type="Script" path="res://scripts/UI/MainMenuController.cs" id="2_826wr"]
+[ext_resource type="Texture2D" path="res://assets/ui/start_bg.png" id="3_ucygd"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsOverlay.tscn" id="4_mipys"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=2096492321]
 layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_l72w3")
+script = ExtResource("2_826wr")
+
+[node name="Background" type="TextureRect" parent="." unique_id=791271140]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_ucygd")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MenuMargin" type="MarginContainer" parent="." unique_id=1745673211]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 72
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 48
+
+[node name="Menu" type="VBoxContainer" parent="MenuMargin" unique_id=1040572581]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="NewRoom" type="Button" parent="MenuMargin/Menu" unique_id=1824432634]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MenuLinkPrimaryButton"
+text = "开房间"
+alignment = 0
+
+[node name="JoinRoom" type="Button" parent="MenuMargin/Menu" unique_id=1972001784]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MenuLinkButton"
+text = "加入房间"
+alignment = 0
+
+[node name="Settings" type="Button" parent="MenuMargin/Menu" unique_id=1719346471]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MenuLinkButton"
+text = "设置"
+alignment = 0
+
+[node name="Language" type="Button" parent="MenuMargin/Menu" unique_id=90526751]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MenuLinkButton"
+text = "语言：中文"
+alignment = 0
+
+[node name="LanguageOptionsMargin" type="MarginContainer" parent="MenuMargin/Menu" unique_id=1975622694]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 6
+
+[node name="LanguageOptions" type="VBoxContainer" parent="MenuMargin/Menu/LanguageOptionsMargin" unique_id=207954226]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="ChineseMargin" type="MarginContainer" parent="MenuMargin/Menu/LanguageOptionsMargin/LanguageOptions" unique_id=1718900151]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Language_Chinese" type="Button" parent="MenuMargin/Menu/LanguageOptionsMargin/LanguageOptions/ChineseMargin" unique_id=137227436]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"LinkLanguageSelectedButton"
+text = "中文"
+alignment = 0
+
+[node name="EnglishMargin" type="MarginContainer" parent="MenuMargin/Menu/LanguageOptionsMargin/LanguageOptions" unique_id=1893081201]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Language_English" type="Button" parent="MenuMargin/Menu/LanguageOptionsMargin/LanguageOptions/EnglishMargin" unique_id=605321695]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"LinkLanguageButton"
+text = "English"
+alignment = 0
+
+[node name="Quit" type="Button" parent="MenuMargin/Menu" unique_id=1527952745]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MenuLinkQuietButton"
+text = "退出"
+alignment = 0
+
+[node name="SettingsOverlay" type="Control" parent="." unique_id=2040257865 instance=ExtResource("4_mipys")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_menu")
+mouse_filter = 2

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_ffa3y"]
+[ext_resource type="Script" path="res://scripts/UI/TopBarView.cs" id="2_2cq4e"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_users.png" id="3_882v7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_score.png" id="4_b6for"]
+
+[node name="TopBar" type="Control" unique_id=617562882]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_ffa3y")
+script = ExtResource("2_2cq4e")
+
+[node name="UserButton" type="TextureButton" parent="." unique_id=715719796]
+unique_name_in_owner = true
+modulate = Color(0.42, 0.5, 0.64, 0.92)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_right = -50.0
+offset_bottom = 100.0
+grow_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("3_882v7")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ScoreButton" type="TextureButton" parent="." unique_id=65847872]
+unique_name_in_owner = true
+modulate = Color(0.24, 0.28, 0.34, 0.92)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -250.0
+offset_right = -150.0
+offset_bottom = 100.0
+grow_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_b6for")
+ignore_texture_size = true
+stretch_mode = 5
