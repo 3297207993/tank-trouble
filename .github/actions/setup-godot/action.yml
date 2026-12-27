@@ -1,0 +1,82 @@
+name: Setup Godot
+description: >-
+  在 Linux runner 上安装 Godot Mono 编辑器（x86_64），可选安装 Mono 导出模板。
+  编辑器与模板都会按版本号缓存；安装完成后通过 GITHUB_ENV 设置 GODOT_BIN 与 XDG_DATA_HOME。
+
+inputs:
+  godot-version:
+    description: Godot 版本号（对应 godot-builds 的 <version>-stable 发布）
+    required: false
+    default: "4.7.2"
+  export-templates:
+    description: 是否同时安装 Mono 导出模板（约 1.1 GB，未命中缓存时下载）
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: 缓存 Godot 编辑器
+      id: editor-cache
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/godot/editor
+        key: godot-editor-linux-x86_64-mono-${{ inputs.godot-version }}
+
+    - name: 下载 Godot 编辑器
+      if: steps.editor-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GODOT_VERSION: ${{ inputs.godot-version }}
+      run: |
+        set -euo pipefail
+        url="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+        echo "下载 $url"
+        curl -fL --retry 3 --retry-delay 5 --retry-all-errors -o "$RUNNER_TEMP/godot/editor.zip" "$url"
+        unzip -q "$RUNNER_TEMP/godot/editor.zip" -d "$RUNNER_TEMP/godot/editor"
+        rm -f "$RUNNER_TEMP/godot/editor.zip"
+
+    - name: 配置 Godot 环境
+      shell: bash
+      run: |
+        set -euo pipefail
+        bin="$(find "$RUNNER_TEMP/godot/editor" -maxdepth 3 -type f -name 'Godot_v*mono_linux*' | head -n 1)"
+        if [ -z "$bin" ]; then
+          echo "::error::压缩包中未找到 Godot Linux 可执行文件"
+          find "$RUNNER_TEMP/godot/editor" -maxdepth 3 | head -n 40
+          exit 1
+        fi
+        chmod +x "$bin"
+        echo "GODOT_BIN=$bin" >> "$GITHUB_ENV"
+        # 让 Godot 的用户数据（含导出模板）固定落在可以缓存的目录里
+        echo "XDG_DATA_HOME=$RUNNER_TEMP/godot/data" >> "$GITHUB_ENV"
+        "$bin" --version
+
+    - name: 缓存 Godot Mono 导出模板
+      if: inputs.export-templates == 'true'
+      id: templates-cache
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/godot/data/godot/export_templates
+        key: godot-export-templates-linux-x86_64-mono-${{ inputs.godot-version }}
+
+    - name: 下载并安装 Godot Mono 导出模板
+      if: inputs.export-templates == 'true' && steps.templates-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GODOT_VERSION: ${{ inputs.godot-version }}
+      run: |
+        set -euo pipefail
+        url="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+        echo "下载 $url"
+        curl -fL --retry 3 --retry-delay 5 --retry-all-errors -o "$RUNNER_TEMP/godot/templates.tpz" "$url"
+        rm -rf "$RUNNER_TEMP/godot/templates-unpacked"
+        unzip -q "$RUNNER_TEMP/godot/templates.tpz" 'templates/*' -d "$RUNNER_TEMP/godot/templates-unpacked"
+        rm -f "$RUNNER_TEMP/godot/templates.tpz"
+        version="$(tr -d '\r\n' < "$RUNNER_TEMP/godot/templates-unpacked/templates/version.txt")"
+        echo "导出模板版本: $version"
+        templates_dir="$RUNNER_TEMP/godot/data/godot/export_templates"
+        mkdir -p "$templates_dir"
+        rm -rf "$templates_dir/$version"
+        mv "$RUNNER_TEMP/godot/templates-unpacked/templates" "$templates_dir/$version"
+        ls "$templates_dir/$version"

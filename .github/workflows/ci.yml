@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # 供 release.yml 复用：发布前先跑完测试与导出
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  test:
+    name: 单元测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+      - name: 安装 .NET 8 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - name: 安装 Godot ${{ env.GODOT_VERSION }} Mono
+        uses: ./.github/actions/setup-godot
+        with:
+          godot-version: ${{ env.GODOT_VERSION }}
+      - name: 构建 C# 工程
+        run: dotnet build TankTrouble.csproj -c Debug
+      - name: 导入 Godot 资源
+        run: '"$GODOT_BIN" --headless --path . --import'
+      - name: 运行无头单元测试
+        run: '"$GODOT_BIN" --headless --path . res://tests/TestRunner.tscn 2>&1 | tee test.log'
+      - name: 上传测试日志
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-log
+          path: test.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  export:
+    name: 导出 ${{ matrix.label }}
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x86_64
+            preset: Windows Desktop
+            output: build/windows/TankTrouble.exe
+            artifact: TankTrouble-windows-x86_64
+            slug: windows-x86_64
+          - label: Linux x86_64
+            preset: Linux
+            output: build/linux/TankTrouble.x86_64
+            artifact: TankTrouble-linux-x86_64
+            slug: linux-x86_64
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+      - name: 安装 .NET 8 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - name: 安装 Godot ${{ env.GODOT_VERSION }} Mono 与导出模板
+        uses: ./.github/actions/setup-godot
+        with:
+          godot-version: ${{ env.GODOT_VERSION }}
+          export-templates: "true"
+      - name: 构建 C# 工程（Release）
+        run: dotnet build TankTrouble.csproj -c Release
+      - name: 导入 Godot 资源
+        run: '"$GODOT_BIN" --headless --path . --import'
+      - name: 导出 ${{ matrix.preset }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "${{ matrix.output }}")"
+          "$GODOT_BIN" --headless --path . --export-release "${{ matrix.preset }}" "${{ matrix.output }}"
+      - name: 计算版本号
+        id: version
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="dev-${GITHUB_SHA:0:7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "版本号: $version"
+      - name: 打包
+        run: |
+          set -euo pipefail
+          out_dir="$(dirname "${{ matrix.output }}")"
+          ls -la "$out_dir"
+          cp README.md LICENSE "$out_dir/"
+          zip_file="$RUNNER_TEMP/TankTrouble-${{ steps.version.outputs.version }}-${{ matrix.slug }}.zip"
+          (cd "$out_dir" && zip -r "$zip_file" .)
+          echo "ZIP_FILE=$zip_file" >> "$GITHUB_ENV"
+          unzip -l "$zip_file"
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ env.ZIP_FILE }}
+          if-no-files-found: error
+          retention-days: 7

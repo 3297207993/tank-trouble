@@ -6,4 +6,10 @@
 /tests/*.log
 /tests/screenshots/
 
+# Export / packaging output
+/build/
+/bin/
+/obj/
+
+# Local MCP (godot-ai) config
 .mcp.json

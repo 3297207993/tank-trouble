@@ -113,16 +113,22 @@ Get-Content tests\net_host.log, tests\net_client.log | Select-String '\[E2E\]'
 - [ ] 鼠标悬停主菜单文字链接显示渐变底图、按钮悬停 / 按下颜色与原版一致。
 - [ ] 键盘各操作改绑后实际驾驶生效（自动化只覆盖了默认键 A 的转向与改绑数据）。
 - [ ] 爆炸音效音量随主音量滑块变化；0% 时静音。
-- [ ] 发布构建（需先安装 Godot 4.7.2 Mono 导出模板）：`Project > Export > Windows Desktop`，导出后开两个进程联机。
+- [ ] 发布构建：从 `v*` 标签触发的 Release 下载 Windows 包，开两个进程联机。
 
 ## 构建与导出
 
-- 本机未安装导出模板，因此导出包未经验证。安装 **Godot 4.7.2 Mono 导出模板** 后，在编辑器 `Project > Export` 添加 Windows Desktop 预设即可导出；不需要区分服务器包和客户端包。
-- 命令行导出示例（模板安装后）：
+- 导出预设写在 `export_presets.cfg`：`Windows Desktop`（x86_64，输出 `build/windows/TankTrouble.exe`）与 `Linux`（x86_64，输出 `build/linux/TankTrouble.x86_64`）；不需要区分服务器包和客户端包。
+- 本机未安装导出模板，本地导出尚未验证。需要安装 **Godot 4.7.2 Mono 导出模板**（编辑器 `Editor > Manage Export Templates`，或把 `Godot_v4.7.2-stable_mono_export_templates.tpz` 里的 `templates` 目录解压到 `%APPDATA%\Godot\export_templates\4.7.2.stable.mono\`）。
+- 命令行导出示例（模板安装后，先构建 Release 再导出）：
 
 ```powershell
-& 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path . --export-release 'Windows Desktop' build/TankTrouble.exe
+dotnet build TankTrouble.csproj -c Release
+& 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path . --import
+& 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path . --export-release 'Windows Desktop' build/windows/TankTrouble.exe
+& 'D:\soft\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path . --export-release 'Linux' build/linux/TankTrouble.x86_64
 ```
+
+- CI/CD：`.github/workflows/ci.yml` 在 push 到 `main` / PR 时构建并运行无头单元测试，非 PR 触发时额外导出 Windows 与 Linux 压缩包上传为 Artifact；`.github/workflows/release.yml` 在推送 `v*` 标签时调用 CI，并把两个压缩包附到 GitHub Release（详见 README「GitHub Actions 流水线」）。
 
 - 任何端都通过同一份 `HostGame.tscn` 进入对局；没有“专用服务器”场景。
 - `application/run` 未限制后台行为，窗口失焦后 ENet 仍继续联网（Godot 默认不暂停）。

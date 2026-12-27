@@ -94,11 +94,33 @@ Godot --headless --path . -- --e2e=ai_sim --bots=2 --seconds=30
 
 详细说明见 [开发与调试](docs/development.md)。
 
+## GitHub Actions 流水线
+
+`.github/workflows/` 下有两条工作流，`.github/actions/setup-godot/` 是共用的 Godot 安装 Action（下载 Godot 4.7.2 Mono Linux 编辑器与 Mono 导出模板，并按版本缓存）：
+
+- **CI**（`ci.yml`：push 到 `main`、PR、手动触发）：在 `ubuntu-latest` 上安装 .NET 8 与 Godot 4.7.2 Mono，构建 C#、无头导入资源、运行 `tests/TestRunner.tscn` 单元测试；非 PR 触发时还会按 `export_presets.cfg` 导出 **Windows x86_64** 与 **Linux x86_64** 压缩包并作为 Artifact 上传（保留 7 天）。
+- **Release**（`release.yml`：推送 `v*` 标签，或手动触发）：先调用 CI 跑完测试与导出，全部通过后用 `gh release` 创建 GitHub Release 并附上两个平台的压缩包。手动触发不会创建 Release，只上传 Artifact。
+
+发布一个版本：
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+导出预设见 `export_presets.cfg`（`Windows Desktop` 与 `Linux`）。CI 在 Linux 上导出 Windows 包，所以关闭了 `application/modify_resources`（不向 exe 写入图标 / 版本资源，也不需要 rcedit）；如需自定义 exe 图标，可在 Windows 本机安装 4.7.2 Mono 导出模板后从编辑器导出。
+
 ## 目录结构
 
 ```text
 project.godot             Godot 工程配置（主场景、自动加载、输入无关的物理/显示参数）
 TankTrouble.csproj        C# 工程（Godot.NET.Sdk 4.7.2，net8.0）
+export_presets.cfg        导出预设：Windows Desktop（x86_64）与 Linux（x86_64）
+.github/
+  actions/setup-godot/    安装并缓存 Godot Mono 编辑器与导出模板的复合 Action
+  workflows/ci.yml        构建 + 无头单元测试 + 导出（push 到 main / PR / 手动）
+  workflows/release.yml   推送 v* 标签时调用 CI 并发布 GitHub Release
+addons/godot_ai/          Godot AI MCP 插件（开发辅助，MIT 许可；随项目加载，对局和导出包中不参与游戏）
 scenes/
   MainMenu.tscn           主菜单（原生节点树 + 实例化 SettingsOverlay）
   JoinRoom.tscn           加入房间（附近的房间 + 表单 + RoomBrowser）
@@ -152,7 +174,7 @@ docs/                         架构、开发调试、Unity→Godot 迁移对照
 ## 迁移状态与已知限制
 
 - 游戏本体、联机、UI、设置、AI、局域网发现和自动化测试均已在本机验证通过（测试记录见 [开发与调试](docs/development.md)）。
-- 本机未安装 Godot 导出模板，**尚未验证 Windows 导出包**；在编辑器里安装 4.7.2 Mono 导出模板后即可 `Project > Export` 构建。
+- 本机未安装 Godot 导出模板，**本地导出流程尚未验证**；导出包由 GitHub Actions（`ci.yml` / `release.yml`）在 Linux 上安装 4.7.2 Mono 导出模板后构建，首次打标签发布后建议实际下载 Release 包跑一遍联机确认。
 - 没有在真正跨机器的局域网 / 防火墙环境下实测（本机多进程下走通了多网卡组播发现、回环发现和手动地址两条路径）。
 - 电脑玩家的调试用 Gizmos 未移植，改为 `--ai-debug` 日志（每秒打印目标、遮挡、提前量、开火条件）。
 - 迁移过程中修正的两处原实现问题：① 移动增量改为可靠传输，避免原 `FixedNetworkTransform` 丢包后 tick 永远追不上导致的持续偏移；② 坦克原地转向不再被“下一小步是否会碰墙”的检测卡死（原实现搬到 CharacterBody2D 后会让电脑玩家贴墙转不了身）。
