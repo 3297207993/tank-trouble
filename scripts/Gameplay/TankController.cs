@@ -23,7 +23,6 @@ public partial class TankController : CharacterBody2D
     public const float BodyWidth = 1.3f;
     public const float BodyLength = 1.5f;
 
-    private static readonly Color LocalPlayerTint = new(0.9f, 0.9f, 1f);
     private static readonly Color NameTagColor = new(0.07f, 0.1f, 0.17f);
     private const float NameTagScale = 0.01f;
     private const float NameTagMaxWorldWidth = 2.6f;
@@ -41,8 +40,6 @@ public partial class TankController : CharacterBody2D
     /// <summary>本机真人玩家操控的坦克（不是电脑，也不是其他玩家）。</summary>
     public bool IsLocalHuman => !IsBot && Game != null && Game.IsLocalPlayer(PlayerId);
 
-    private Sprite2D _hull;
-    private Sprite2D _turretSprite;
     private Node2D _turretPivot;
     private Node2D _nameTagAnchor;
     private Label _nameTag;
@@ -98,9 +95,7 @@ public partial class TankController : CharacterBody2D
     public override void _Ready()
     {
         // 节点树来自 scenes/gameplay/Tank.tscn：碰撞体、机身、炮塔与名字标签都在场景里配置。
-        _hull = GetNode<Sprite2D>("Hull");
         _turretPivot = GetNode<Node2D>("TurretPivot");
-        _turretSprite = _turretPivot.GetNode<Sprite2D>("TurretVisual");
         _nameTagAnchor = GetNode<Node2D>("NameTagAnchor");
         _nameTag = _nameTagAnchor.GetNode<Label>("NameTag");
 
@@ -108,13 +103,6 @@ public partial class TankController : CharacterBody2D
         _nameTag.Text = PlayerName;
         ApplyNameTagStyle(PlayerName);
         LayoutNameTag();
-
-        if (IsLocalHuman)
-        {
-            Color tint = LocalPlayerTint;
-            _hull.Modulate = tint;
-            _turretSprite.Modulate = tint;
-        }
 
         _ready = true;
     }
