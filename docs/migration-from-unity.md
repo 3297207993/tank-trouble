@@ -1,6 +1,6 @@
 # Unity → Godot 迁移说明
 
-源项目：`d:/develop/unity/tank`（Unity 2022.3.34f1c1，Netcode for GameObjects 1.15 + UnityTransport，UI Toolkit + UGUI，2D 物理）。
+源项目：`https://github.com/3297207993/tank.git`（Unity 2022.3.34f1c1，Netcode for GameObjects 1.15 + UnityTransport，UI Toolkit + UGUI，2D 物理）。
 目标：本目录（Godot 4.7.2 Mono，C# / .NET 8，ENetMultiplayerPeer，原生场景 + Theme UI，CharacterBody2D + 自研子弹弹道）。
 
 迁移原则：**玩法规则、数值、界面文案、局域网发现协议和“服务器权威 + 客户端预测”的基本思路保持不变**；只替换引擎绑定层，并修正两处照搬会出问题的实现细节（见“有意的改动”）。
