@@ -258,13 +258,24 @@ public partial class GameController : Node2D
 
     public override void _Input(InputEvent evt)
     {
-        if (evt is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo
-            && BindKey.StripModifiers(keyEvent.Keycode) == Key.Escape)
+        if (!(evt is InputEventKey keyEvent) || keyEvent.Echo) return;
+        Key key = BindKey.StripModifiers(keyEvent.Keycode);
+
+        if (key == Key.Escape)
         {
             // Esc 统一在这里处理，避免大厅和计分板抢按键：
             // 计分板开着先关计分板，否则切换大厅显示。
-            if (_scoreboard.IsOpen) ShowScoreboard(false);
-            else ShowLobby(!_lobbyOpen);
+            if (keyEvent.Pressed)
+            {
+                if (_scoreboard.IsOpen) ShowScoreboard(false);
+                else ShowLobby(!_lobbyOpen);
+                GetViewport().SetInputAsHandled();
+            }
+        }
+        else if (key == Key.Tab && !_lobbyOpen)
+        {
+            // Tab 按住显示计分板，抬起即关闭；大厅开着时不响应。
+            ShowScoreboard(keyEvent.Pressed);
             GetViewport().SetInputAsHandled();
         }
     }

@@ -245,6 +245,8 @@ public static class Localization
         { "score.survivals", "存活" },
         { "score.close", "返回" },
         { "score.playerFallback", "玩家 {0}" },
+        { "topbar.lobby", "玩家列表" },
+        { "topbar.scoreboard", "计分板（按住 Tab 查看）" },
     };
 
     private static readonly Dictionary<string, string> English = new()
@@ -350,6 +352,8 @@ public static class Localization
         { "score.survivals", "Survivals" },
         { "score.close", "Back" },
         { "score.playerFallback", "Player {0}" },
+        { "topbar.lobby", "Player list" },
+        { "topbar.scoreboard", "Scoreboard (hold Tab to view)" },
     };
 
     // 新增语种时在这里补一张文本表，并在 Supported / NativeNames 里登记。

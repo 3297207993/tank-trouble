@@ -23,6 +23,8 @@ public partial class TopBarView : Control
     {
         _userButton = GetNode<TextureButton>("%UserButton");
         _scoreButton = GetNode<TextureButton>("%ScoreButton");
+        _userButton.TooltipText = Localization.Get("topbar.lobby");
+        _scoreButton.TooltipText = Localization.Get("topbar.scoreboard");
 
         _userButton.Pressed += () => _game?.ShowLobby(true);
         _scoreButton.Pressed += () => _game?.ShowScoreboard(true);
