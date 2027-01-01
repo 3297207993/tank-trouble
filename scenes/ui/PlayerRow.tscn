@@ -1,77 +1,146 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_xqa4n"]
-[ext_resource type="Script" path="res://scripts/UI/PlayerRow.cs" id="2_cpde3"]
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/UI/PlayerRow.cs" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_crown.svg" id="3_crown"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_bot.svg" id="4_bot"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_user.svg" id="5_user"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_close.svg" id="6_close"]
 
 [node name="PlayerRow" type="PanelContainer" unique_id=907456099]
-custom_minimum_size = Vector2(0, 64)
-theme = ExtResource("1_xqa4n")
-theme_type_variation = &"RowPanel"
-script = ExtResource("2_cpde3")
+custom_minimum_size = Vector2(0, 62)
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"LobbyRowPanel"
+script = ExtResource("2_script")
 
-[node name="RowMargin" type="MarginContainer" parent="." unique_id=1112719657]
+[node name="RowMargin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 0
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
 
-[node name="Content" type="HBoxContainer" parent="RowMargin" unique_id=957121748]
+[node name="Content" type="HBoxContainer" parent="RowMargin"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Main" type="HBoxContainer" parent="RowMargin/Content" unique_id=757265260]
-clip_contents = true
+[node name="Main" type="HBoxContainer" parent="RowMargin/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="NameLabel" type="Label" parent="RowMargin/Content/Main" unique_id=1645153074]
+[node name="AvatarPanel" type="PanelContainer" parent="RowMargin/Content/Main"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"AvatarHostPanel"
+
+[node name="HostIcon" type="TextureRect" parent="RowMargin/Content/Main/AvatarPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BotIcon" type="TextureRect" parent="RowMargin/Content/Main/AvatarPanel"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_bot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="UserIcon" type="TextureRect" parent="RowMargin/Content/Main/AvatarPanel"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_user")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="RowMargin/Content/Main"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PlayerNameLabel"
 text = "玩家"
 vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="RoleBadge" type="PanelContainer" parent="RowMargin/Content/Main" unique_id=1093618137]
+[node name="RoleBadge" type="PanelContainer" parent="RowMargin/Content/Main"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 mouse_filter = 2
-theme_type_variation = &"RoleBadgePanel"
+theme_type_variation = &"LobbyRoleHostPanel"
 
-[node name="RoleLabel" type="Label" parent="RowMargin/Content/Main/RoleBadge" unique_id=994714889]
+[node name="RoleLabel" type="Label" parent="RowMargin/Content/Main/RoleBadge"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"RoleLabel"
+theme_type_variation = &"LobbyRoleHostLabel"
 text = "房主"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="RowMargin/Content/Main" unique_id=2030400897]
+[node name="IdCell" type="HBoxContainer" parent="RowMargin/Content"]
+custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 mouse_filter = 2
+alignment = 1
 
-[node name="IdLabel" type="Label" parent="RowMargin/Content" unique_id=530911298]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 0)
+[node name="IdChip" type="PanelContainer" parent="RowMargin/Content/IdCell"]
 layout_mode = 2
-theme_type_variation = &"IdLabel"
-text = "ID: 1"
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"LobbyIdChipPanel"
+
+[node name="IdLabel" type="Label" parent="RowMargin/Content/IdCell/IdChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LobbyIdLabel"
+text = "ID · 01"
 vertical_alignment = 1
 
-[node name="Kick" type="Button" parent="RowMargin/Content" unique_id=1645947413]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(76, 36)
+[node name="ActionSlot" type="HBoxContainer" parent="RowMargin/Content"]
+custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Kick" type="Button" parent="RowMargin/Content/ActionSlot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 34)
+layout_mode = 2
+size_flags_horizontal = 0
 size_flags_vertical = 4
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"DangerButton"
+theme_type_variation = &"HudDangerButton"
 text = "踢出"
+icon = ExtResource("6_close")
+
+[node name="KickPlaceholder" type="Label" parent="RowMargin/Content/ActionSlot"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"HeadLabel"
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1

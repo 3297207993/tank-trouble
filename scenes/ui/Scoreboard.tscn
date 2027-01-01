@@ -1,182 +1,497 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_58vm8"]
-[ext_resource type="Script" path="res://scripts/UI/ScoreboardView.cs" id="2_u5t88"]
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/UI/ScoreboardView.cs" id="2_script"]
+[ext_resource type="Script" path="res://scripts/UI/TacticalBackdrop.cs" id="3_backdrop"]
+[ext_resource type="Script" path="res://scripts/UI/TacticalFrame.cs" id="4_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/emblem_score.svg" id="5_emblem"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_target.svg" id="6_target"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_skull.svg" id="7_skull"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_shield.svg" id="8_shield"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_crown.svg" id="9_crown"]
+[ext_resource type="Texture2D" path="res://assets/ui/tactical/icon_back.svg" id="10_back"]
+[ext_resource type="Script" path="res://scripts/UI/StatusDot.cs" id="11_dot"]
 
 [node name="Scoreboard" type="Control" unique_id=517646342]
 visible = false
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme = ExtResource("1_58vm8")
-script = ExtResource("2_u5t88")
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
 
-[node name="Scrim" type="ColorRect" parent="." unique_id=1035304218]
+[node name="Scrim" type="ColorRect" parent="."]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.015686275, 0.03137255, 0.05490196, 0.7)
+color = Color(0.012, 0.025, 0.05, 0.8)
 
-[node name="Center" type="CenterContainer" parent="." unique_id=361103255]
+[node name="Backdrop" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_backdrop")
+
+[node name="TopLeftCode" type="Label" parent="."]
 layout_mode = 0
+offset_left = 32.0
+offset_top = 22.0
+offset_right = 420.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_type_variation = &"HudMicroLabel"
+text = "// TACTICAL COMBAT TELEMETRY"
+
+[node name="BottomRightCode" type="Label" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -44.0
+offset_right = -32.0
+offset_bottom = -22.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudMicroLabel"
+text = "ARENA LINK  //  LIVE ROSTER"
+horizontal_alignment = 2
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BoardMargin" type="MarginContainer" parent="Center" unique_id=698569920]
+[node name="BoardMargin" type="MarginContainer" parent="Center"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 20
 
-[node name="Board" type="PanelContainer" parent="Center/BoardMargin" unique_id=235068774]
-custom_minimum_size = Vector2(780, 0)
+[node name="BoardShell" type="PanelContainer" parent="Center/BoardMargin"]
+custom_minimum_size = Vector2(940, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_type_variation = &"SolidCardPanel"
+mouse_filter = 2
+theme_type_variation = &"TransparentPanel"
 
-[node name="BoardPadding" type="MarginContainer" parent="Center/BoardMargin/Board" unique_id=994866713]
+[node name="FrameSurface" type="Control" parent="Center/BoardMargin/BoardShell"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 30
+script = ExtResource("4_frame")
+
+[node name="Board" type="PanelContainer" parent="Center/BoardMargin/BoardShell"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TransparentPanel"
+
+[node name="BoardPadding" type="MarginContainer" parent="Center/BoardMargin/BoardShell/Board"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 22
 
-[node name="Body" type="VBoxContainer" parent="Center/BoardMargin/Board/BoardPadding" unique_id=1969702937]
+[node name="Body" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=2120743013]
+[node name="MetaRow" type="HBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="MetaAccent" type="ColorRect" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/MetaRow"]
+custom_minimum_size = Vector2(18, 3)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.949, 0.71, 0.267, 1)
+
+[node name="MetaCode" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/MetaRow"]
+layout_mode = 2
+theme_type_variation = &"HudCodeLabel"
+text = "TACTICAL TELEMETRY  //  COMBAT FEED"
+vertical_alignment = 1
+
+[node name="MetaSpacer" type="Control" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/MetaRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="LiveDot" type="Control" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/MetaRow"]
+modulate = Color(0.412, 0.827, 0.608, 1)
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("11_dot")
+
+[node name="LiveLabel" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/MetaRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
+theme_type_variation = &"ScoreLiveLabel"
+text = "实时同步"
+vertical_alignment = 1
+
+[node name="MetaDivider" type="ColorRect" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/MetaRow"]
+custom_minimum_size = Vector2(1, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(1, 1, 1, 0.14)
+
+[node name="RoundLabel" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/MetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScoreMetaLabel"
+text = "第 1 回合"
+vertical_alignment = 1
+
+[node name="HeaderMargin" type="MarginContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 18
+
+[node name="Header" type="HBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="EmblemPanel" type="PanelContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudEmblemPanel"
+
+[node name="Emblem" type="TextureRect" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/EmblemPanel"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_emblem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleBlock" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/TitleBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudTitleLabel"
 text = "计分板"
 vertical_alignment = 1
 
-[node name="SubtitleMargin" type="MarginContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=737878286]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 0
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 0
-theme_override_constants/margin_bottom = 18
-
-[node name="Subtitle" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/SubtitleMargin" unique_id=1533742126]
+[node name="Subtitle" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/TitleBlock"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"SubtitleLabel"
+theme_type_variation = &"HudSubtitleLabel"
 text = "先比击杀，再比存活；死亡越少越靠前"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="HeadMargin" type="MarginContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=199478604]
+[node name="LeaderPlate" type="PanelContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header"]
+custom_minimum_size = Vector2(268, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"ScoreLeaderPanel"
+
+[node name="LeaderRow" type="HBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/LeaderPlate"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 0
-theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 0
-theme_override_constants/margin_bottom = 8
+theme_override_constants/separation = 10
 
-[node name="Head" type="PanelContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin" unique_id=1050686302]
+[node name="LeaderIcon" type="TextureRect" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/LeaderPlate/LeaderRow"]
+modulate = Color(0.949, 0.71, 0.267, 1)
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LeaderTextCol" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/LeaderPlate/LeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="LeaderCaption" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/LeaderPlate/LeaderRow/LeaderTextCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScoreLeaderCaptionLabel"
+text = "当前榜首"
+vertical_alignment = 1
+
+[node name="LeaderLine" type="HBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/LeaderPlate/LeaderRow/LeaderTextCol"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"ScoreListHeadPanel"
+theme_override_constants/separation = 8
 
-[node name="HeadRow" type="HBoxContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head" unique_id=705304525]
+[node name="LeaderName" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/LeaderPlate/LeaderRow/LeaderTextCol/LeaderLine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScoreLeaderNameLabel"
+text = "—"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="LeaderKills" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/HeaderMargin/Header/LeaderPlate/LeaderRow/LeaderTextCol/LeaderLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScoreLeaderKillsLabel"
+text = "0"
+vertical_alignment = 1
+
+[node name="TablePanel" type="PanelContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ScoreTablePanel"
+
+[node name="TableBody" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="HeadRank" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=778043176]
+[node name="HeaderFrameMargin" type="MarginContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
-theme_type_variation = &"HeadLabel"
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="Head" type="PanelContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ScoreHeadPanel"
+
+[node name="HeadRow" type="HBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="HeadRank" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_type_variation = &"ScoreHeadLabel"
 text = "排名"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HeadPlayer" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=448882440]
+[node name="HeadPlayer" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"HeadLabel"
+theme_type_variation = &"ScoreHeadLabel"
 text = "玩家"
 vertical_alignment = 1
 
-[node name="HeadKills" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=977775388]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 0)
+[node name="HeadKillsCell" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow"]
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
-theme_type_variation = &"HeadLabel"
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="HeadKillsIcon" type="TextureRect" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow/HeadKillsCell"]
+modulate = Color(0.949, 0.71, 0.267, 0.95)
+custom_minimum_size = Vector2(0, 13)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("6_target")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeadKills" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow/HeadKillsCell"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScoreHeadKillsLabel"
 text = "击杀"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HeadDeaths" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=427891325]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 0)
+[node name="HeadDeathsCell" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow"]
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
-theme_type_variation = &"HeadLabel"
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="HeadDeathsIcon" type="TextureRect" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow/HeadDeathsCell"]
+modulate = Color(0.95, 0.55, 0.49, 0.9)
+custom_minimum_size = Vector2(0, 13)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("7_skull")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeadDeaths" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow/HeadDeathsCell"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScoreHeadDeathsLabel"
 text = "死亡"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HeadSurvivals" type="Label" parent="Center/BoardMargin/Board/BoardPadding/Body/HeadMargin/Head/HeadRow" unique_id=570692272]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 0)
+[node name="HeadSurvivalsCell" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow"]
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
-theme_type_variation = &"HeadLabel"
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="HeadSurvivalsIcon" type="TextureRect" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow/HeadSurvivalsCell"]
+modulate = Color(0.412, 0.827, 0.608, 0.95)
+custom_minimum_size = Vector2(0, 13)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("8_shield")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeadSurvivals" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/HeaderFrameMargin/Head/HeadRow/HeadSurvivalsCell"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScoreHeadSurvivalsLabel"
 text = "存活"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ListScroll" type="ScrollContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=327795338]
+[node name="ListMargin" type="MarginContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="ListScroll" type="ScrollContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/ListMargin"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_vertical = 0
+theme_type_variation = &"HudScrollContainer"
 horizontal_scroll_mode = 0
 
-[node name="ListBox" type="VBoxContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/ListScroll" unique_id=228083398]
+[node name="ListBox" type="VBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/TablePanel/TableBody/ListMargin/ListScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="CloseMargin" type="MarginContainer" parent="Center/BoardMargin/Board/BoardPadding/Body" unique_id=902104506]
+[node name="FooterMargin" type="MarginContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 0
-theme_override_constants/margin_bottom = 0
 
-[node name="CloseCenter" type="CenterContainer" parent="Center/BoardMargin/Board/BoardPadding/Body/CloseMargin" unique_id=655351812]
+[node name="Footer" type="HBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 16
 
-[node name="Close" type="Button" parent="Center/BoardMargin/Board/BoardPadding/Body/CloseMargin/CloseCenter" unique_id=1642883546]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 46)
+[node name="KeyHintRow" type="HBoxContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer"]
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TabKey" type="PanelContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer/KeyHintRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKeyCapPanel"
+
+[node name="TabKeyLabel" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer/KeyHintRow/TabKey"]
+layout_mode = 2
+theme_type_variation = &"HudKeyCapLabel"
+text = "TAB"
+
+[node name="TabHint" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer/KeyHintRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudHintLabel"
+text = "按住查看"
+vertical_alignment = 1
+
+[node name="HintGap" type="Control" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer/KeyHintRow"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="EscKey" type="PanelContainer" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer/KeyHintRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKeyCapPanel"
+
+[node name="EscKeyLabel" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer/KeyHintRow/EscKey"]
+layout_mode = 2
+theme_type_variation = &"HudKeyCapLabel"
+text = "ESC"
+
+[node name="CloseHint" type="Label" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer/KeyHintRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudHintLabel"
+text = "关闭面板"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Close" type="Button" parent="Center/BoardMargin/BoardShell/Board/BoardPadding/Body/FooterMargin/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(158, 44)
+layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 26
+theme_type_variation = &"HudSecondaryButton"
 text = "返回"
+icon = ExtResource("10_back")

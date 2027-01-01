@@ -1,38 +1,58 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_sqewh"]
-[ext_resource type="Script" path="res://scripts/UI/ScoreRow.cs" id="2_d84on"]
+[ext_resource type="Theme" path="res://ui/theme/tank_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/UI/ScoreRow.cs" id="2_script"]
 
 [node name="ScoreRow" type="PanelContainer" unique_id=1122674084]
-custom_minimum_size = Vector2(0, 60)
-theme = ExtResource("1_sqewh")
-theme_type_variation = &"RowPanel"
-script = ExtResource("2_d84on")
+custom_minimum_size = Vector2(0, 58)
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"ScoreRowPanel"
+script = ExtResource("2_script")
 
-[node name="RowMargin" type="MarginContainer" parent="." unique_id=1525635197]
+[node name="RowMargin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 0
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
 
-[node name="Content" type="HBoxContainer" parent="RowMargin" unique_id=1936449487]
+[node name="Content" type="HBoxContainer" parent="RowMargin"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="RankLabel" type="Label" parent="RowMargin/Content" unique_id=1969629947]
+[node name="RankCell" type="HBoxContainer" parent="RowMargin/Content"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="RankBadge" type="PanelContainer" parent="RowMargin/Content/RankCell"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(44, 32)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"RankBadgeNormal"
+
+[node name="RankLabel" type="Label" parent="RowMargin/Content/RankCell/RankBadge"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"RankLabel"
-text = "1"
+text = "01"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NameLabel" type="Label" parent="RowMargin/Content" unique_id=975847700]
+[node name="NameCell" type="HBoxContainer" parent="RowMargin/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="RowMargin/Content/NameCell"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"ScoreNameLabel"
@@ -41,29 +61,60 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="KillsLabel" type="Label" parent="RowMargin/Content" unique_id=347203054]
+[node name="BotBadge" type="PanelContainer" parent="RowMargin/Content/NameCell"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 0)
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"ScoreBotTagPanel"
+
+[node name="BotBadgeLabel" type="Label" parent="RowMargin/Content/NameCell/BotBadge"]
+layout_mode = 2
+theme_type_variation = &"ScoreBotTagLabel"
+text = "AI"
+vertical_alignment = 1
+
+[node name="LocalBadge" type="PanelContainer" parent="RowMargin/Content/NameCell"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"ScoreLocalTagPanel"
+
+[node name="LocalBadgeLabel" type="Label" parent="RowMargin/Content/NameCell/LocalBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScoreLocalTagLabel"
+text = "你"
+vertical_alignment = 1
+
+[node name="KillsLabel" type="Label" parent="RowMargin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"StatKillsLabel"
 text = "0"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DeathsLabel" type="Label" parent="RowMargin/Content" unique_id=1433362921]
+[node name="DeathsLabel" type="Label" parent="RowMargin/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 0)
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"StatDeathsLabel"
 text = "0"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SurvivalsLabel" type="Label" parent="RowMargin/Content" unique_id=487998161]
+[node name="SurvivalsLabel" type="Label" parent="RowMargin/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 0)
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"StatSurvivalsLabel"
 text = "0"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
